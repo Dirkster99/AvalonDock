@@ -1303,6 +1303,9 @@
 			Visibility="{Binding Path=IsEnabled, RelativeSource={RelativeSource Self}, Mode=OneWay, Converter={avalonDockConverters:BoolToVisibilityConverter}}" />
 		<MenuItem Command="{Binding Path=CloseAllButThisCommand}" Header="{x:Static avalonDockProperties:Resources.Document_CloseAllButThis}" />
 		<MenuItem Command="{Binding Path=CloseAllCommand}" Header="{x:Static avalonDockProperties:Resources.Document_CloseAll}" />
+		<MenuItem Command="{Binding Path=CloseAllButPinnedCommand}" Header="{x:Static avalonDockProperties:Resources.Document_CloseAllButPinned}" />
+		<MenuItem Command="{Binding Path=TogglePinCommand}" Header="{x:Static avalonDockProperties:Resources.Document_PinTab}" Visibility="{Binding Path=IsPinned, Mode=OneWay, Converter={avalonDockConverters:InverseBoolToVisibilityConverter}}" />
+		<MenuItem Command="{Binding Path=TogglePinCommand}" Header="{x:Static avalonDockProperties:Resources.Document_UnpinTab}" Visibility="{Binding Path=IsPinned, Mode=OneWay, Converter={avalonDockConverters:BoolToVisibilityConverter}}" />
 		<MenuItem Command="{Binding Path=FloatCommand}" Header="{x:Static avalonDockProperties:Resources.Document_Float}" />
 		<MenuItem Command="{Binding Path=DockAsDocumentCommand}" Header="{x:Static avalonDockProperties:Resources.Document_DockAsDocument}" />
 		<MenuItem
@@ -1477,8 +1480,9 @@
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="*" />
 									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="Auto" />
 								</Grid.ColumnDefinitions>
-								<Border Grid.ColumnSpan="2" Background="Transparent" />
+								<Border Grid.ColumnSpan="3" Background="Transparent" />
 								<ContentPresenter
 									Margin="4,0,4,1"
 									VerticalAlignment="Bottom"
@@ -1486,10 +1490,32 @@
 									ContentTemplate="{Binding DocumentHeaderTemplate, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type avalonDock:DockingManager}, Mode=FindAncestor}}"
 									ContentTemplateSelector="{Binding DocumentHeaderTemplateSelector, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type avalonDock:DockingManager}, Mode=FindAncestor}}"
 									TextBlock.Foreground="{Binding Foreground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}" />
+								<!--  Shown on a pinned tab only; clicking it unpins the tab. The glyph follows the close glyph's state colours.  -->
+								<Button
+									x:Name="DocumentPinButton"
+									Grid.Column="1"
+									Width="15"
+									Height="15"
+									Margin="3,0,0,0"
+									HorizontalAlignment="Center"
+									VerticalAlignment="Bottom"
+									Command="{Binding Path=LayoutItem.TogglePinCommand, RelativeSource={RelativeSource TemplatedParent}}"
+									Style="{StaticResource AvalonDockThemeVs2013ButtonStyle}"
+									ToolTip="{x:Static avalonDockProperties:Resources.Document_UnpinTab}"
+									Visibility="Collapsed">
+									<Path
+										Width="10"
+										Height="10"
+										Margin="1,0,0,1"
+										VerticalAlignment="Center"
+										Data="{DynamicResource PinAutoHide}"
+										Fill="{Binding Fill, ElementName=PART_ImgPinClose}"
+										Stretch="Uniform" />
+								</Button>
 								<!--  Close button should be moved out to the container style  -->
 								<Button
 									x:Name="DocumentCloseButton"
-									Grid.Column="1"
+									Grid.Column="2"
 									Width="15"
                                     Height="15"
 									Margin="3,0"
@@ -1513,6 +1539,9 @@
 						</Border>
 					</avalonDockControls:DropDownControlArea>
 					<ControlTemplate.Triggers>
+						<DataTrigger Binding="{Binding Path=IsPinned}" Value="true">
+							<Setter TargetName="DocumentPinButton" Property="Visibility" Value="Visible" />
+						</DataTrigger>
 						<!--  Close button visibility  -->
 						<DataTrigger Binding="{Binding Path=IsSelected}" Value="true">
 							<Setter TargetName="DocumentCloseButton" Property="Visibility" Value="Visible" />

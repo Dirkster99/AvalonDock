@@ -14,7 +14,7 @@ namespace AvalonDock.Layout
 	public abstract class LayoutGroup<T> : LayoutGroupBase, ILayoutGroup
 		where T : class, ILayoutElement
 	{
-		private readonly ObservableCollection<T> _children = new ObservableCollection<T>();
+		private readonly ChildCollection _children;
 		private bool _isVisible = true;
 
 		/// <summary>
@@ -22,6 +22,7 @@ namespace AvalonDock.Layout
 		/// </summary>
 		internal LayoutGroup()
 		{
+			_children = new ChildCollection(this);
 			_children.CollectionChanged += Children_CollectionChanged;
 		}
 
@@ -67,9 +68,21 @@ namespace AvalonDock.Layout
 		public void MoveChild(int oldIndex, int newIndex)
 		{
 			if (oldIndex == newIndex) return;
-			_children.Move(oldIndex, newIndex);
+			newIndex = CoerceChildIndex(newIndex, _children[oldIndex]);
+			if (oldIndex == newIndex) return;
+			_children.MoveCoerced(oldIndex, newIndex);
 			ChildMoved(oldIndex, newIndex);
 		}
+
+		/// <summary>
+		/// Adjusts the index a child is about to be inserted at or moved to. Every change of the
+		/// <see cref="Children"/> order goes through here, so a group can keep an ordering rule
+		/// (pinned documents first) whichever code path placed the child.
+		/// </summary>
+		/// <param name="index">The requested index.</param>
+		/// <param name="child">The child being inserted or moved.</param>
+		/// <returns>The index to use.</returns>
+		protected virtual int CoerceChildIndex(int index, T child) => index;
 
 		/// <summary>
 		/// Removes the child at.
@@ -213,6 +226,37 @@ namespace AvalonDock.Layout
 		{
 			if (Parent is ILayoutElementWithVisibility parentPane)
 				parentPane.ComputeVisibility();
+		}
+
+		/// <summary>
+		/// The children collection, which asks the group where an inserted or moved child may go.
+		/// </summary>
+		[Serializable]
+		private sealed class ChildCollection : ObservableCollection<T>
+		{
+			[NonSerialized]
+			private readonly LayoutGroup<T> _owner;
+
+			public ChildCollection(LayoutGroup<T> owner)
+			{
+				_owner = owner;
+			}
+
+			/// <inheritdoc/>
+			protected override void InsertItem(int index, T item)
+				=> base.InsertItem(_owner.CoerceChildIndex(index, item), item);
+
+			/// <inheritdoc/>
+			protected override void MoveItem(int oldIndex, int newIndex)
+			{
+				newIndex = _owner.CoerceChildIndex(newIndex, this[oldIndex]);
+				if (newIndex != oldIndex) base.MoveItem(oldIndex, newIndex);
+			}
+
+			/// <summary>Moves an item to an index its group has coerced already.</summary>
+			/// <param name="oldIndex">The index of the item.</param>
+			/// <param name="newIndex">The coerced index to move it to.</param>
+			internal void MoveCoerced(int oldIndex, int newIndex) => base.MoveItem(oldIndex, newIndex);
 		}
 	}
 }

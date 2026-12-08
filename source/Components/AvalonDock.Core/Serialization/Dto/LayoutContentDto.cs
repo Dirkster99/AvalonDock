@@ -46,6 +46,10 @@ namespace AvalonDock.Core.Serialization.Dto
 		[XmlAttribute]
 		public bool IsMaximized { get; set; }
 
+		/// <summary>Gets or sets a value indicating whether this item is pinned in its document pane.</summary>
+		[XmlAttribute]
+		public bool IsPinned { get; set; }
+
 		/// <summary>Gets or sets a value indicating whether this item can be closed.</summary>
 		[XmlAttribute]
 		public bool CanClose { get; set; }
@@ -101,6 +105,10 @@ namespace AvalonDock.Core.Serialization.Dto
 		/// <summary>Determines whether the IsMaximized property should be serialized.</summary>
 		/// <returns>True if the value differs from default.</returns>
 		public bool ShouldSerializeIsMaximized() => IsMaximized;
+
+		/// <summary>Determines whether the IsPinned property should be serialized.</summary>
+		/// <returns>True if the value differs from default.</returns>
+		public bool ShouldSerializeIsPinned() => IsPinned;
 
 		/// <summary>Determines whether the CanClose property should be serialized.</summary>
 		/// <returns>True if the value differs from the class default.</returns>

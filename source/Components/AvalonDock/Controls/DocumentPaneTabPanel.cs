@@ -75,11 +75,17 @@ namespace AvalonDock.Controls
 						var parentSelector = layoutContent.Parent as ILayoutContentSelector;
 						var parentPane = layoutContent.Parent as ILayoutPane;
 						int contentIndex = parentSelector.IndexOf(layoutContent);
-						if (contentIndex > 0 &&
+
+						// Pinned tabs stay in front: only a pinned tab may take the first place, any other
+						// selected tab is brought to the front of the unpinned ones.
+						var firstIndex = !layoutContent.IsPinned && parentPane is LayoutDocumentPane documentPane
+							? documentPane.PinnedChildrenCount
+							: 0;
+						if (contentIndex > firstIndex &&
 							parentContainer.ChildrenCount > 1)
 						{
-							parentPane.MoveChild(contentIndex, 0);
-							parentSelector.SelectedContentIndex = 0;
+							parentPane.MoveChild(contentIndex, firstIndex);
+							parentSelector.SelectedContentIndex = firstIndex;
 							return ArrangeOverride(finalSize);
 						}
 					}
