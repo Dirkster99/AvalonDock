@@ -57,7 +57,7 @@ jobs:
         env:
           LEGS: ${{ inputs.legs }}
         run: |
-          all='[{"name":"linux-x64","runner":"ubuntu-24.04"},{"name":"macos-arm64","runner":"macos-15"},{"name":"windows-x64","runner":"windows-2025"}]'
+          all='[{"name":"linux-x64","runner":"ubuntu-24.04"},{"name":"macos-arm64","runner":"macos-15","experimental":true},{"name":"windows-x64","runner":"windows-2025"}]'
           legs="$(echo "$LEGS" | tr -d '[:space:]')"
           if [ -z "$legs" ] || [ "$legs" = all ]; then
             matrix="$all"
@@ -84,8 +84,9 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.runner }}
-    # Every leg gates. A leg can still be marked "experimental": true above to report without failing
-    # the run while it is being brought up.
+    # A leg marked "experimental": true above reports without failing the run. macOS is marked so:
+    # GitHub's hosted macOS arm64 pool is often out of capacity, and a job no runner picks up ("not
+    # acquired by Runner") would otherwise fail the run although no test ran. Linux and Windows gate.
     continue-on-error: ${{ matrix.experimental == true }}
     timeout-minutes: 90
 
