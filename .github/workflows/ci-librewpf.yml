@@ -1,6 +1,11 @@
 # The LibreWPF line: *.LibreWPF.csproj projects built with LibreWPF.Sdk on every OS and tested by the
 # cross-platform DevFlow suite. The original WPF line (Windows, real WPF, FlaUI) has its own workflow
 # (ci.yml); see docs/librewpf.md, section 11.
+#
+# PR and push runs cover linux-x64 and windows-x64. The macOS leg runs from its own workflow
+# (ci-librewpf-macos.yml, which calls this one), so that a macOS job no hosted runner picks up
+# ("not acquired by Runner", common when GitHub's macOS arm64 pool is out of capacity) cannot fail
+# this run: continue-on-error does not cover a job that never started. Manual runs default to all legs.
 name: CI (LibreWPF)
 
 on:
@@ -33,9 +38,22 @@ on:
         description: 'Run the cases skipped as known LibreWPF gaps (sets DEVFLOW_RUN_KNOWN_GAPS=1)'
         type: boolean
         default: false
-# A newer push supersedes a run that is still going; manual runs are never cancelled by it.
+  # ci-librewpf-macos.yml runs the macOS leg through this.
+  workflow_call:
+    inputs:
+      legs:
+        type: string
+        default: all
+      test_args:
+        type: string
+        default: ''
+      run_known_gaps:
+        type: boolean
+        default: false
+# A newer push supersedes a run that is still going; manual runs are never cancelled by it. The legs
+# input keeps the macOS workflow's call (same ref and event) out of this run's group.
 concurrency:
-  group: ci-librewpf-${{ github.ref }}-${{ github.event_name }}
+  group: ci-librewpf-${{ github.ref }}-${{ github.event_name }}-${{ inputs.legs }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 permissions:
@@ -57,9 +75,13 @@ jobs:
         env:
           LEGS: ${{ inputs.legs }}
         run: |
-          all='[{"name":"linux-x64","runner":"ubuntu-24.04"},{"name":"macos-arm64","runner":"macos-15","experimental":true},{"name":"windows-x64","runner":"windows-2025"}]'
+          all='[{"name":"linux-x64","runner":"ubuntu-24.04"},{"name":"macos-arm64","runner":"macos-15"},{"name":"windows-x64","runner":"windows-2025"}]'
           legs="$(echo "$LEGS" | tr -d '[:space:]')"
-          if [ -z "$legs" ] || [ "$legs" = all ]; then
+          # PR and push runs have no inputs: everything but macOS (see the header).
+          if [ -z "$legs" ]; then
+            legs="linux-x64,windows-x64"
+          fi
+          if [ "$legs" = all ]; then
             matrix="$all"
           else
             matrix="$(echo "$all" | jq -c --arg legs ",$legs," '[.[] | .name as $n | select($legs | contains("," + $n + ","))]')"
@@ -84,9 +106,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.runner }}
-    # A leg marked "experimental": true above reports without failing the run. macOS is marked so:
-    # GitHub's hosted macOS arm64 pool is often out of capacity, and a job no runner picks up ("not
-    # acquired by Runner") would otherwise fail the run although no test ran. Linux and Windows gate.
+    # Every leg gates. A leg can still be marked "experimental": true above to report without failing
+    # the run while it is being brought up.
     continue-on-error: ${{ matrix.experimental == true }}
     timeout-minutes: 90
 

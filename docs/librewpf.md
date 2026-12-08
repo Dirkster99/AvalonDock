@@ -905,7 +905,10 @@ source/
 .github/workflows/
   ci.yml                  WPF: Windows build, unit tests (and FlaUI)
   release.yml             WPF: tag v* -> nuget.org (upstream behaviour)
-  ci-librewpf.yml         LibreWPF: PRs to master, push to librewpf + dispatch, DevFlow on five legs
+  ci-librewpf.yml         LibreWPF: PRs to master, push to librewpf + dispatch; DevFlow on linux-x64 and
+                          windows-x64 (dispatch: all legs by default)
+  ci-librewpf-macos.yml   LibreWPF: the macOS DevFlow leg (calls ci-librewpf.yml), kept apart so a macOS
+                          job no hosted runner picks up cannot fail the main run
                           (release.yml also builds and packs the three *.LibreWPF packages)
 ```
 
