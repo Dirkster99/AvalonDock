@@ -36,6 +36,12 @@ dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter 
 dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter "Category=FlaUI" --framework net11.0-windows -m:1
 ```
 
+CI runs them through `.github/scripts/Invoke-FlaUITests.ps1`, which reruns failed FlaUI tests up to 3 times, each time in a new test process with a freshly launched TestApp. Tests that only pass on a retry are reported as warnings in the workflow run. Treat those warnings as flaky tests to fix, not as noise. The same script works locally:
+
+```powershell
+./.github/scripts/Invoke-FlaUITests.ps1 -Framework net11.0-windows -ResultsPrefix flaui-net11-test-results
+```
+
 ## Project Structure
 
 - `source/Components/AvalonDock` — Main WPF docking library
