@@ -130,8 +130,9 @@ namespace AvalonDock.Layout
 		{
 			var index = Children.IndexOf(child);
 
-			// The far end of the child's own side of the boundary; CoerceChildIndex stops it at the boundary.
-			if (index >= 0) MoveChild(index, child.IsPinned ? Children.Count - 1 : 0);
+			// The far end of the child's own side, which CoerceChildIndex stops at the boundary. Coerced
+			// here because MoveChild does nothing when it is asked for the index the child is at.
+			if (index >= 0) MoveChild(index, CoerceChildIndex(child.IsPinned ? Children.Count - 1 : 0, child));
 		}
 
 		/// <inheritdoc/>
