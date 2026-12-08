@@ -82,6 +82,7 @@ Abstract base class for `LayoutDocument` and `LayoutAnchorable`.
 | `IsActive` | `bool` | Whether this content is currently active. |
 | `IsSelected` | `bool` | Whether this content's tab is selected. |
 | `IsLastFocusedDocument` | `bool` | Whether this was the last focused document. |
+| `IsPinned` | `bool` | Whether the tab is pinned, which keeps it in front of the other tabs of its `LayoutDocumentPane`. |
 | `CanFloat` | `bool` | Whether this content can be floated. |
 | `IconSource` | `ImageSource` | Icon displayed on the tab. |
 | `ToolTip` | `object` | Tab tooltip. |
@@ -144,6 +145,7 @@ A tabbed container for `LayoutDocument` items.
 |:---------|:-----|:------------|
 | `Children` | `ObservableCollection<LayoutContent>` | Document children. |
 | `SelectedContentIndex` | `int` | Index of the selected tab. |
+| `PinnedChildrenCount` | `int` | Number of pinned children. They always come first in `Children`. |
 
 ### LayoutAnchorablePane
 

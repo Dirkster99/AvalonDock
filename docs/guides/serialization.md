@@ -162,6 +162,7 @@ The serializer preserves:
 - ✅ Floating window positions and sizes
 - ✅ Auto-hide state and side placement
 - ✅ Active/selected state
+- ✅ Pinned tabs (`IsPinned`)
 - ✅ `ContentId` for each content item
 - ✅ `Title` and other metadata
 
