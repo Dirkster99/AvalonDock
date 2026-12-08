@@ -5,7 +5,7 @@ name: CI (LibreWPF)
 
 on:
   pull_request:
-    branches: [master, 'release/**']
+    branches: [master, 'release/**', librewpf]
   # The LibreWPF work happens on this branch; every push runs all legs (empty inputs mean "all").
   # A push that only touches the original WPF line (its FlaUI suite and workflows) or documentation
   # cannot change this result, so it does not start a redundant run.

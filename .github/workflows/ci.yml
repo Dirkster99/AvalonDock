@@ -4,7 +4,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [master, 'release/**']
+    branches: [master, 'release/**', librewpf]
   # The LibreWPF work happens on this branch. A push that only touches the LibreWPF line (its
   # projects, the DevFlow suite, its workflows) or documentation cannot change this line's result, so
   # it does not start a second, redundant run next to CI (LibreWPF).
