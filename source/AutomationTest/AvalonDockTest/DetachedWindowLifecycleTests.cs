@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using AvalonDock;
 using AvalonDock.Controls;
 using AvalonDock.Layout;
@@ -211,6 +212,90 @@ public class DetachedWindowLifecycleTests : AutomationTestBase
 			Assert.That(startupLocation, Is.EqualTo(WindowStartupLocation.Manual));
 			Assert.That(left, Is.EqualTo(SystemParameters.VirtualScreenLeft + 120));
 			Assert.That(top, Is.EqualTo(SystemParameters.VirtualScreenTop + 140));
+		});
+	}
+
+	/// <summary>The default anchorable context menu offers the detach entry.</summary>
+	/// <remarks>
+	/// <para>
+	/// Together with <see cref="DetachToWindowCommand_TogglesStandaloneWindow"/> this covers the "Window"
+	/// entry without opening the menu by mouse, which the FlaUI layout round trip test used to do and
+	/// which made it flaky.
+	/// </para>
+	/// <para>
+	/// The menu is read from the generic theme, where the default DockingManager style takes it from. A
+	/// manager hosted in a bare window does not resolve that style's dynamic resource reference, so its
+	/// <see cref="DockingManager.AnchorableContextMenu"/> stays empty in a unit test.
+	/// </para>
+	/// </remarks>
+	[Test]
+	public void DefaultAnchorableContextMenu_BindsWindowEntryToDetachToWindowCommand()
+	{
+		string? header = null;
+
+		var failure = RunOnStaThread(() =>
+		{
+			var generic = new ResourceDictionary
+			{
+				Source = new Uri("pack://application:,,,/AvalonDock;component/Themes/generic.xaml", UriKind.Absolute)
+			};
+
+			var menu = generic["AnchorableContextMenu"] as ContextMenu
+				?? throw new InvalidOperationException("The generic theme should define an AnchorableContextMenu.");
+
+			var entry = menu.Items.OfType<MenuItem>().FirstOrDefault(item =>
+				BindingOperations.GetBinding(item, MenuItem.CommandProperty)?.Path?.Path == nameof(LayoutAnchorableItem.DetachToWindowCommand));
+			header = entry?.Header as string;
+		});
+
+		Assert.That(failure, Is.Null, failure?.ToString());
+		Assert.That(header, Is.EqualTo(AvalonDock.Properties.Resources.Anchorable_DetachToWindow),
+			"The default anchorable context menu should carry an entry bound to DetachToWindowCommand.");
+	}
+
+	/// <summary>The command behind the "Window" entry detaches, and docks back when run again.</summary>
+	[Test]
+	public void DetachToWindowCommand_TogglesStandaloneWindow()
+	{
+		var canExecute = false;
+		var detachedAfterFirst = false;
+		var detachedAfterSecond = true;
+		var openWindowsAfterSecond = -1;
+
+		var failure = RunOnStaThread(() =>
+		{
+			var manager = CreateManager(out var anchorable);
+			var host = HostInWindow(manager);
+			try
+			{
+				var command = (manager.GetLayoutItemFromModel(anchorable) as LayoutAnchorableItem)?.DetachToWindowCommand
+					?? throw new InvalidOperationException("The anchorable should have a layout item with a detach command.");
+
+				canExecute = command.CanExecute(null);
+
+				command.Execute(null);
+				Pump();
+				detachedAfterFirst = manager.IsDetached(anchorable);
+
+				command.Execute(null);
+				Pump();
+				detachedAfterSecond = manager.IsDetached(anchorable);
+				openWindowsAfterSecond = manager.DetachedAnchorables.Count();
+			}
+			finally
+			{
+				manager.ReattachAllDetachedAnchorables();
+				host.Close();
+			}
+		});
+
+		Assert.That(failure, Is.Null, failure?.ToString());
+		Assert.Multiple(() =>
+		{
+			Assert.That(canExecute, Is.True, "The command should be available for a dockable anchorable.");
+			Assert.That(detachedAfterFirst, Is.True, "Running the command should detach the anchorable.");
+			Assert.That(detachedAfterSecond, Is.False, "Running it again should dock the anchorable back.");
+			Assert.That(openWindowsAfterSecond, Is.Zero, "Docking back should close the standalone window.");
 		});
 	}
 

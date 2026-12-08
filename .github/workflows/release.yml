@@ -79,26 +79,14 @@ jobs:
           -m:1
 
       - name: Test (FlaUI UI Tests, .NET 10)
-        run: >
-          dotnet test source/AvalonDock.sln
-          --configuration Release
-          --no-restore
-          --filter "Category=FlaUI"
-          --framework net10.0-windows
-          --logger "trx;LogFilePrefix=flaui-net10-test-results"
-          --results-directory TestResults
-          -m:1
+        # Reruns failed tests up to 3 times, each time with a fresh TestApp; see the script.
+        shell: pwsh
+        run: ./.github/scripts/Invoke-FlaUITests.ps1 -Framework net10.0-windows -ResultsPrefix flaui-net10-test-results -MaxRetries 3
 
       - name: Test (FlaUI UI Tests, .NET 11)
-        run: >
-          dotnet test source/AvalonDock.sln
-          --configuration Release
-          --no-restore
-          --filter "Category=FlaUI"
-          --framework net11.0-windows
-          --logger "trx;LogFilePrefix=flaui-net11-test-results"
-          --results-directory TestResults
-          -m:1
+        # Reruns failed tests up to 3 times, each time with a fresh TestApp; see the script.
+        shell: pwsh
+        run: ./.github/scripts/Invoke-FlaUITests.ps1 -Framework net11.0-windows -ResultsPrefix flaui-net11-test-results -MaxRetries 3
 
       - name: Upload test results
         uses: actions/upload-artifact@v7

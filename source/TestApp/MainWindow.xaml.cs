@@ -533,6 +533,25 @@ namespace TestApp
 				toolWindow1.Float();
 		}
 
+		/// <summary>
+		/// Moves Tool Window 1 into a standalone window, the same as the "Window" entry of its context menu.
+		/// </summary>
+		/// <remarks>
+		/// Gives the FlaUI layout round trip test a route that does not depend on hitting the context menu
+		/// of a 50 pixel wide pane, which is what made that test flaky.
+		/// </remarks>
+		private void OnDetachToolWindow1(object sender, RoutedEventArgs e)
+		{
+			var toolWindow1 = dockManager.Layout.Descendents().OfType<LayoutAnchorable>().Single(a => a.ContentId == "toolWindow1");
+			if (toolWindow1.IsHidden)
+				toolWindow1.Show();
+
+			// The window takes over the presenter of the anchorable, which only exists once its pane has
+			// laid out the anchorable as its selected content.
+			toolWindow1.IsActive = true;
+			Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => dockManager.DetachAnchorableToWindow(toolWindow1)));
+		}
+
 		private void DockManager_DocumentClosing(object sender, DocumentClosingEventArgs e)
 		{
 			if (AskYesNo("Are you sure you want to close the document?", "AvalonDock Sample") == false)
