@@ -43,6 +43,7 @@ namespace AvalonDockTest
 				CanMove = false,
 				IsSelected = true,
 			});
+			documentPane.Children.Add(new LayoutDocument { Title = "Pinned", ContentId = "pinned", IsPinned = true });
 
 			var toolPane = new LayoutAnchorablePane { Name = "ToolsPane", DockWidth = new System.Windows.GridLength(220) };
 			((ILayoutPaneSerializable)toolPane).Id = "toolsPane";
@@ -144,7 +145,8 @@ namespace AvalonDockTest
 						lines.Add(
 							$"Document id={document.ContentId} title={document.Title} "
 							+ $"description={document.Description} canClose={document.CanClose} "
-							+ $"canMove={document.CanMove} selected={document.IsSelected}");
+							+ $"canMove={document.CanMove} selected={document.IsSelected} "
+							+ $"pinned={document.IsPinned}");
 						break;
 
 					case LayoutAnchorablePane anchorablePane:

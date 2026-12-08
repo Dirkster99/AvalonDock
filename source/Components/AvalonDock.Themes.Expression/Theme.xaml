@@ -888,6 +888,9 @@
 			Header="{x:Static avalonDockProperties:Resources.Document_Close}"
 			Visibility="{Binding Path=IsEnabled, RelativeSource={RelativeSource Self}, Mode=OneWay, Converter={avalonDockConverters:BoolToVisibilityConverter}}" />
 		<MenuItem Command="{Binding Path=CloseAllButThisCommand}" Header="{x:Static avalonDockProperties:Resources.Document_CloseAllButThis}" />
+		<MenuItem Command="{Binding Path=CloseAllButPinnedCommand}" Header="{x:Static avalonDockProperties:Resources.Document_CloseAllButPinned}" />
+		<MenuItem Command="{Binding Path=TogglePinCommand}" Header="{x:Static avalonDockProperties:Resources.Document_PinTab}" Visibility="{Binding Path=IsPinned, Mode=OneWay, Converter={avalonDockConverters:InverseBoolToVisibilityConverter}}" />
+		<MenuItem Command="{Binding Path=TogglePinCommand}" Header="{x:Static avalonDockProperties:Resources.Document_UnpinTab}" Visibility="{Binding Path=IsPinned, Mode=OneWay, Converter={avalonDockConverters:BoolToVisibilityConverter}}" />
 		<MenuItem Command="{Binding Path=FloatCommand}" Header="{x:Static avalonDockProperties:Resources.Document_Float}" />
 		<MenuItem Command="{Binding Path=DockAsDocumentCommand}" Header="{x:Static avalonDockProperties:Resources.Document_DockAsDocument}" />
 		<MenuItem

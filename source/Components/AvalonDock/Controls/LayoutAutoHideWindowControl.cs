@@ -174,9 +174,15 @@ namespace AvalonDock.Controls
 			{
 				var ptMouse = new Win32Helper.Win32Point();
 				if (!Win32Helper.GetCursorPos(ref ptMouse)) return false;
-				var location = this.PointToScreenDPI(new Point());
-				var rectWindow = this.GetScreenArea();
-				if (rectWindow.Contains(new Point(ptMouse.X, ptMouse.Y))) return true;
+
+				// GetCursorPos returns physical pixels, so the pane's bounds must be physical too (PointToScreen, not the
+				// DIP-based PointToScreenDPI). Mixing them keeps the pane open at display scales above 100%.
+				// PointToScreen throws an exception when the control isn't attached to a window, so check that it still is.
+				if (PresentationSource.FromVisual(this) != null)
+				{
+					var rectWindow = new Rect(PointToScreen(new Point()), PointToScreen(new Point(ActualWidth, ActualHeight)));
+					if (rectWindow.Contains(new Point(ptMouse.X, ptMouse.Y))) return true;
+				}
 
 				var manager = Model?.Root.Manager;
 				var anchor = manager?.FindVisualChildren<LayoutAnchorControl>().Where(c => c.Model == Model).FirstOrDefault();
