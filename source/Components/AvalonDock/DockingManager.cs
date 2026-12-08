@@ -1825,6 +1825,25 @@ namespace AvalonDock
 		[Category("Anchorable")]
 		public bool IsVirtualizingAnchorable { get; set; }
 
+		/// <summary><see cref="DocumentPinnedTabsInSeparateRow"/> dependency property.</summary>
+		public static readonly DependencyProperty DocumentPinnedTabsInSeparateRowProperty = DependencyProperty.Register(nameof(DocumentPinnedTabsInSeparateRow), typeof(bool), typeof(DockingManager),
+			new FrameworkPropertyMetadata(false));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the pinned document tabs are shown in rows of their own, above the other tabs of a document pane.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see langword="false"/>, which keeps the pinned tabs in front of the others on the same row.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets whether pinned document tabs are shown in rows of their own, above the other tabs.")]
+		[Category("Document")]
+		public bool DocumentPinnedTabsInSeparateRow
+		{
+			get => (bool)GetValue(DocumentPinnedTabsInSeparateRowProperty);
+			set => SetValue(DocumentPinnedTabsInSeparateRowProperty, value);
+		}
+
 		/// <summary><see cref="IgnoreTabControlKeyBindings"/> dependency property.</summary>
 		public static readonly DependencyProperty IgnoreTabControlKeyBindingsProperty = DependencyProperty.Register(nameof(IgnoreTabControlKeyBindings), typeof(bool), typeof(DockingManager),
 					new FrameworkPropertyMetadata(null));
