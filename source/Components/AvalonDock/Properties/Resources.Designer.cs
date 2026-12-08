@@ -196,6 +196,33 @@ namespace AvalonDock.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close All But Pinned.
+        /// </summary>
+        public static string Document_CloseAllButPinned {
+            get {
+                return ResourceManager.GetString("Document_CloseAllButPinned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pin Tab.
+        /// </summary>
+        public static string Document_PinTab {
+            get {
+                return ResourceManager.GetString("Document_PinTab", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unpin Tab.
+        /// </summary>
+        public static string Document_UnpinTab {
+            get {
+                return ResourceManager.GetString("Document_UnpinTab", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Window Position.
         /// </summary>
         public static string Document_CxMenu_Hint {

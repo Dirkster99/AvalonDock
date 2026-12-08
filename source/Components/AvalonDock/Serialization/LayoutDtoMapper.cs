@@ -214,6 +214,7 @@ namespace AvalonDock.Serialization
 			dto.CanClose = content.CanClose;
 			dto.CanCloseDefault = content._canCloseDefault;
 			dto.CanFloat = content.CanFloat;
+			dto.IsPinned = content.IsPinned;
 			dto.CanShowOnHover = content.CanShowOnHover;
 
 			if (content.LastActivationTimeStamp != null)
@@ -517,6 +518,7 @@ namespace AvalonDock.Serialization
 			content.IsMaximized = dto.IsMaximized;
 			content.CanClose = dto.CanClose;
 			content.CanFloat = dto.CanFloat;
+			content.IsPinned = dto.IsPinned;
 			content.CanShowOnHover = dto.CanShowOnHover;
 
 			// A timestamp that cannot be read is dropped rather than thrown on. It only orders the
