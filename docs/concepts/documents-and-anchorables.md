@@ -56,6 +56,7 @@ A `LayoutDocument` represents a piece of content that the user is actively worki
 | `CanFloat` | `bool` | Whether the document can be floated. Default: `true`. |
 | `IsActive` | `bool` | Whether this document is currently active/focused. |
 | `IsSelected` | `bool` | Whether this document's tab is selected in its pane. |
+| `IsPinned` | `bool` | Whether the tab is pinned. Default: `false`. See [Pinned Tabs](#pinned-tabs). |
 | `IconSource` | `ImageSource` | Icon displayed on the tab. |
 | `ToolTip` | `object` | Tooltip shown when hovering the tab. |
 
@@ -64,6 +65,29 @@ icons on tool window tabs — the built-in default plus Aero, Metro, VS2010 and 
 VS2013, VS, VS2022 and Arc themes deliberately render title-only headers everywhere; to show an
 icon there, supply your own `DockingManager.DocumentHeaderTemplate`. Leaving `IconSource` unset
 costs nothing: the icon column collapses and the header looks exactly as it would without it.
+
+### Pinned Tabs
+
+A pinned tab stays in front of the other tabs of its `LayoutDocumentPane`, as in Visual Studio. Set
+`LayoutContent.IsPinned`, bind `LayoutItem.IsPinned` in a `LayoutItemContainerStyle`, or let the user
+choose **Pin Tab** / **Unpin Tab** from the tab's context menu.
+
+```csharp
+document.IsPinned = true;   // becomes the last pinned tab
+document.IsPinned = false;  // becomes the first of the other tabs
+```
+
+- The pane keeps the pinned tabs first whichever way a tab is added, moved or dropped: a tab
+  cannot be dragged across the boundary between the pinned and the other tabs.
+- A selected tab that overflows is brought to the front of the unpinned tabs, not in front of the
+  pinned ones.
+- **Close All But Pinned** (`LayoutItem.CloseAllButPinnedCommand`) closes every other document;
+  **Close All** and **Close All But This** still close pinned documents too.
+- `IsPinned` is stored in the layout file, so pinned tabs are restored pinned.
+- The built-in default and the VS2013 theme show a pin button on a pinned tab; every theme offers
+  the context menu entries.
+
+A pane without pinned tabs behaves exactly as before.
 
 ### Events
 

@@ -162,6 +162,9 @@
   <data name="Document_CloseAllButThis" xml:space="preserve">
     <value>Close All But This</value>
   </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Close All But Pinned</value>
+  </data>
   <data name="Document_CxMenu_Hint" xml:space="preserve">
     <value>Window Position</value>
   </data>
@@ -182,6 +185,12 @@
   </data>
   <data name="Document_NewVerticalTabGroup" xml:space="preserve">
     <value>New Vertical Tab Group</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Pin Tab</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Unpin Tab</value>
   </data>
   <data name="Window_Maximize" xml:space="preserve">
     <value>Maximize</value>

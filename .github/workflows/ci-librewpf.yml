@@ -337,7 +337,33 @@ jobs:
           Save-Desktop 'desktop-before-tests'
           exit 0
 
+      # The macOS leg twice ran past 45 minutes (the suite normally takes about 20) and then the runner
+      # "lost communication with the server", which discards the job log and every artifact, so
+      # nothing said where it stopped. Sample memory, swap, disk and the biggest processes into the
+      # results folder while the suite runs, so a slowdown or leak shows up in the uploaded results.
+      - name: Start resource monitor (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/TestResults"
+          log="$GITHUB_WORKSPACE/TestResults/macos-resources.log"
+          nohup bash -c '
+            while true; do
+              {
+                echo "=== $(date -u +%H:%M:%S)"
+                memory_pressure -Q 2>/dev/null | tail -1
+                sysctl -n vm.swapusage
+                df -h / | tail -1
+                ps -Ao pid,rss,%cpu,etime,comm -m | head -8
+              } >> "$0" 2>&1
+              sleep 30
+            done' "$log" >/dev/null 2>&1 &
+          echo "resource monitor pid $! writing $log"
+
+      # Stop a hung suite well before the runner itself gives up (see the step above): a step timeout
+      # still runs the always() steps below, so the app logs, failure screenshots and the resource log
+      # are uploaded.
       - name: Test (DevFlow UI Tests)
+        timeout-minutes: 30
         shell: pwsh
         working-directory: source/DevFlowIntegrationTests/bin/Debug/net10.0
         env:
@@ -378,6 +404,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force "$env:GITHUB_WORKSPACE/TestResults" | Out-Null
+          # The last resource samples, in the job log as well as in the uploaded results.
+          $resources = Join-Path "$env:GITHUB_WORKSPACE/TestResults" 'macos-resources.log'
+          if (Test-Path $resources) {
+            '== macOS resources (last samples)'
+            Get-Content $resources -Tail 40
+          }
           foreach ($dir in @($env:RUNNER_TEMP, '/tmp')) {
             if ($dir -and (Test-Path $dir)) {
               Get-ChildItem -Path $dir -Filter 'avalondock-devflow-*.log' -ErrorAction SilentlyContinue |

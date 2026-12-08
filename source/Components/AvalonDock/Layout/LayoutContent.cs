@@ -454,6 +454,25 @@ namespace AvalonDock.Layout
 		/// </summary>
 		internal bool _canCloseDefault = true;
 
+		private bool _isPinned;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether this content is pinned. A pinned content keeps its tab
+		/// in front of the other tabs of its <see cref="LayoutDocumentPane"/>; elsewhere the value is
+		/// only remembered.
+		/// </summary>
+		public bool IsPinned
+		{
+			get => _isPinned;
+			set
+			{
+				if (_isPinned == value) return;
+				_isPinned = value;
+				(Parent as LayoutDocumentPane)?.MoveToPinBoundary(this);
+				RaisePropertyChanged(nameof(IsPinned));
+			}
+		}
+
 		/// <summary>
 		/// Gets or sets a value indicating whether this instance can close.
 		/// </summary>

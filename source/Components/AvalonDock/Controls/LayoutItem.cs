@@ -21,6 +21,8 @@ namespace AvalonDock.Controls
 		private ICommand _defaultDockAsDocumentCommand;
 		private ICommand _defaultCloseAllButThisCommand;
 		private ICommand _defaultCloseAllCommand;
+		private ICommand _defaultTogglePinCommand;
+		private ICommand _defaultCloseAllButPinnedCommand;
 		private ICommand _defaultActivateCommand;
 		private ICommand _defaultNewVerticalTabGroupCommand;
 		private ICommand _defaultNewHorizontalTabGroupCommand;
@@ -497,6 +499,80 @@ namespace AvalonDock.Controls
 		private void ExecuteCloseAllCommand(object parameter) => LayoutElement.Root.Manager.ExecuteCloseAllCommand(LayoutElement);
 
 		/// <summary>
+		/// <see cref="IsPinned"/> dependency property.
+		/// </summary>
+		public static readonly DependencyProperty IsPinnedProperty = DependencyProperty.Register(nameof(IsPinned), typeof(bool), typeof(LayoutItem),
+				new FrameworkPropertyMetadata(false, OnIsPinnedChanged));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the content's tab is pinned in its document pane.
+		/// </summary>
+		[Bindable(true)]
+		[Description("Gets/sets whether the tab is pinned, which keeps it in front of the other tabs of its document pane.")]
+		[Category("Other")]
+		public bool IsPinned
+		{
+			get => (bool)GetValue(IsPinnedProperty);
+			set => SetValue(IsPinnedProperty, value);
+		}
+
+		/// <summary>Handles changes to the <see cref="IsPinned"/> property.</summary>
+		private static void OnIsPinnedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnIsPinnedChanged(e);
+
+		/// <summary>
+		/// Carries a changed <see cref="IsPinned"/> value over to the layout model.
+		/// </summary>
+		/// <param name="e">The event arguments.</param>
+		protected virtual void OnIsPinnedChanged(DependencyPropertyChangedEventArgs e)
+		{
+			if (LayoutElement != null) LayoutElement.IsPinned = (bool)e.NewValue;
+		}
+
+		/// <summary>
+		/// <see cref="TogglePinCommand"/> dependency property.
+		/// </summary>
+		public static readonly DependencyProperty TogglePinCommandProperty = DependencyProperty.Register(nameof(TogglePinCommand), typeof(ICommand), typeof(LayoutItem),
+				new FrameworkPropertyMetadata(null));
+
+		/// <summary>
+		/// Gets or sets the command that pins the tab, or unpins a pinned one.
+		/// </summary>
+		[Bindable(true)]
+		[Description("Gets/sets the command that pins or unpins the tab.")]
+		[Category("Other")]
+		public ICommand TogglePinCommand
+		{
+			get => (ICommand)GetValue(TogglePinCommandProperty);
+			set => SetValue(TogglePinCommandProperty, value);
+		}
+
+		private bool CanExecuteTogglePinCommand(object parameter) => LayoutElement?.Parent is LayoutDocumentPane;
+
+		private void ExecuteTogglePinCommand(object parameter) => LayoutElement.IsPinned = !LayoutElement.IsPinned;
+
+		/// <summary>
+		/// <see cref="CloseAllButPinnedCommand"/> dependency property.
+		/// </summary>
+		public static readonly DependencyProperty CloseAllButPinnedCommandProperty = DependencyProperty.Register(nameof(CloseAllButPinnedCommand), typeof(ICommand), typeof(LayoutItem),
+				new FrameworkPropertyMetadata(null));
+
+		/// <summary>
+		/// Gets or sets the command that closes every document except the pinned ones.
+		/// </summary>
+		[Bindable(true)]
+		[Description("Gets/sets the 'Close All But Pinned' command.")]
+		[Category("Other")]
+		public ICommand CloseAllButPinnedCommand
+		{
+			get => (ICommand)GetValue(CloseAllButPinnedCommandProperty);
+			set => SetValue(CloseAllButPinnedCommandProperty, value);
+		}
+
+		private bool CanExecuteCloseAllButPinnedCommand(object parameter) => LayoutElement?.Root?.Manager.UnpinnedDocuments().Any() == true;
+
+		private void ExecuteCloseAllButPinnedCommand(object parameter) => LayoutElement.Root.Manager.ExecuteCloseAllButPinnedCommand();
+
+		/// <summary>
 		/// <see cref="ActivateCommand"/> dependency property.
 		/// </summary>
 		public static readonly DependencyProperty ActivateCommandProperty = DependencyProperty.Register(nameof(ActivateCommand), typeof(ICommand), typeof(LayoutItem),
@@ -772,6 +848,8 @@ namespace AvalonDock.Controls
 			_defaultDockAsDocumentCommand = new RelayCommand<object>(ExecuteDockAsDocumentCommand, CanExecuteDockAsDocumentCommand);
 			_defaultCloseAllButThisCommand = new RelayCommand<object>(ExecuteCloseAllButThisCommand, CanExecuteCloseAllButThisCommand);
 			_defaultCloseAllCommand = new RelayCommand<object>(ExecuteCloseAllCommand, CanExecuteCloseAllCommand);
+			_defaultTogglePinCommand = new RelayCommand<object>(ExecuteTogglePinCommand, CanExecuteTogglePinCommand);
+			_defaultCloseAllButPinnedCommand = new RelayCommand<object>(ExecuteCloseAllButPinnedCommand, CanExecuteCloseAllButPinnedCommand);
 			_defaultActivateCommand = new RelayCommand<object>(ExecuteActivateCommand, CanExecuteActivateCommand);
 			_defaultNewVerticalTabGroupCommand = new RelayCommand<object>(ExecuteNewVerticalTabGroupCommand, CanExecuteNewVerticalTabGroupCommand);
 			_defaultNewHorizontalTabGroupCommand = new RelayCommand<object>(ExecuteNewHorizontalTabGroupCommand, CanExecuteNewHorizontalTabGroupCommand);
@@ -794,6 +872,10 @@ namespace AvalonDock.Controls
 				BindingOperations.ClearBinding(this, CloseAllButThisCommandProperty);
 			if (CloseAllCommand == _defaultCloseAllCommand)
 				BindingOperations.ClearBinding(this, CloseAllCommandProperty);
+			if (TogglePinCommand == _defaultTogglePinCommand)
+				BindingOperations.ClearBinding(this, TogglePinCommandProperty);
+			if (CloseAllButPinnedCommand == _defaultCloseAllButPinnedCommand)
+				BindingOperations.ClearBinding(this, CloseAllButPinnedCommandProperty);
 			if (ActivateCommand == _defaultActivateCommand)
 				BindingOperations.ClearBinding(this, ActivateCommandProperty);
 			if (NewVerticalTabGroupCommand == _defaultNewVerticalTabGroupCommand)
@@ -821,6 +903,10 @@ namespace AvalonDock.Controls
 				CloseAllButThisCommand = _defaultCloseAllButThisCommand;
 			if (CloseAllCommand == null)
 				CloseAllCommand = _defaultCloseAllCommand;
+			if (TogglePinCommand == null)
+				TogglePinCommand = _defaultTogglePinCommand;
+			if (CloseAllButPinnedCommand == null)
+				CloseAllButPinnedCommand = _defaultCloseAllButPinnedCommand;
 			if (ActivateCommand == null)
 				ActivateCommand = _defaultActivateCommand;
 			if (NewVerticalTabGroupCommand == null)
@@ -841,6 +927,10 @@ namespace AvalonDock.Controls
 			// DataContext is declared in XAML and DocumentsSource is therefore resolved before
 			// LayoutItemContainerStyle(Selector) is assigned.
 			SetCurrentValue(CanCloseProperty, LayoutElement.CanClose);
+
+			// Only a pinned model is carried over: writing the default would push false through a two-way
+			// binding into a view model that has not been read yet.
+			if (LayoutElement.IsPinned) SetCurrentValue(IsPinnedProperty, true);
 		}
 
 		/// <summary>
@@ -863,6 +953,7 @@ namespace AvalonDock.Controls
 			InitDefaultCommands();
 			LayoutElement.IsSelectedChanged += LayoutElement_IsSelectedChanged;
 			LayoutElement.IsActiveChanged += LayoutElement_IsActiveChanged;
+			LayoutElement.PropertyChanged += LayoutElement_PropertyChanged;
 			DataContext = this;
 		}
 
@@ -873,6 +964,7 @@ namespace AvalonDock.Controls
 		{
 			LayoutElement.IsSelectedChanged -= LayoutElement_IsSelectedChanged;
 			LayoutElement.IsActiveChanged -= LayoutElement_IsActiveChanged;
+			LayoutElement.PropertyChanged -= LayoutElement_PropertyChanged;
 			LayoutElement = null;
 			Model = null;
 		}
@@ -902,6 +994,12 @@ namespace AvalonDock.Controls
 				IsActive = LayoutElement.IsActive;
 				var bnd2 = BindingOperations.GetBinding(this, IsActiveProperty);
 			}
+		}
+
+		private void LayoutElement_PropertyChanged(object sender, PropertyChangedEventArgs e)
+		{
+			if (e.PropertyName == nameof(LayoutContent.IsPinned) && LayoutElement != null)
+				SetCurrentValue(IsPinnedProperty, LayoutElement.IsPinned);
 		}
 
 		private void LayoutElement_IsSelectedChanged(object sender, EventArgs e)

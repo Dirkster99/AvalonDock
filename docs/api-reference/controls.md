@@ -24,9 +24,12 @@ Base class for items displayed in the docking manager. Used with `LayoutItemCont
 | `ContentId` | `string` | Unique identifier (bindable). |
 | `CanClose` | `bool` | Whether the item can be closed (bindable). |
 | `CanFloat` | `bool` | Whether the item can be floated (bindable). |
+| `IsPinned` | `bool` | Whether the tab is pinned in its document pane (bindable). |
 | `IconSource` | `ImageSource` | Tab icon (bindable). |
 | `CloseCommand` | `ICommand` | Command executed when the item is closed. |
 | `FloatCommand` | `ICommand` | Command executed when the item is floated. |
+| `TogglePinCommand` | `ICommand` | Command that pins the tab, or unpins a pinned one. |
+| `CloseAllButPinnedCommand` | `ICommand` | Command that closes every document except the pinned ones. |
 | `DockAsDocumentCommand` | `ICommand` | Command to dock as a tabbed document. |
 | `MoveToNextTabGroupCommand` | `ICommand` | Command to move to next tab group. |
 | `MoveToPreviousTabGroupCommand` | `ICommand` | Command to move to previous tab group. |
