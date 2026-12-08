@@ -133,6 +133,9 @@ namespace AvalonDock.Layout
 			// The far end of the child's own side, which CoerceChildIndex stops at the boundary. Coerced
 			// here because MoveChild does nothing when it is asked for the index the child is at.
 			if (index >= 0) MoveChild(index, CoerceChildIndex(child.IsPinned ? Children.Count - 1 : 0, child));
+
+			// Raised even when the child stays where it is: the tab panel shows the pinned tabs apart.
+			RaisePropertyChanged(nameof(PinnedChildrenCount));
 		}
 
 		/// <inheritdoc/>

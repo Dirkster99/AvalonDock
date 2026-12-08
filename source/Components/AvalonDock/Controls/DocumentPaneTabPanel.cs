@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using AvalonDock.Layout;
 
 namespace AvalonDock.Controls
@@ -11,12 +13,45 @@ namespace AvalonDock.Controls
 	/// </summary>
 	public class DocumentPaneTabPanel : Panel
 	{
+		/// <summary><see cref="PinnedTabsInSeparateRow"/> dependency property.</summary>
+		public static readonly DependencyProperty PinnedTabsInSeparateRowProperty = DependencyProperty.Register(nameof(PinnedTabsInSeparateRow), typeof(bool), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		// Pinning a tab that is already in front does not reorder the children, so the number of
+		// pinned tabs is what tells the panel that its rows have changed.
+		private static readonly DependencyProperty PinnedTabsCountProperty = DependencyProperty.Register("PinnedTabsCount", typeof(int), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
 		/// <summary>
 		/// Initializes a new instance of the <see cref="DocumentPaneTabPanel"/> class.
 		/// </summary>
 		public DocumentPaneTabPanel()
 		{
 			this.FlowDirection = System.Windows.FlowDirection.LeftToRight;
+		}
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the pinned tabs are shown in rows of their own, above the other tabs.
+		/// Unless a value is set, it follows <see cref="DockingManager.DocumentPinnedTabsInSeparateRow"/>.
+		/// </summary>
+		public bool PinnedTabsInSeparateRow
+		{
+			get => (bool)GetValue(PinnedTabsInSeparateRowProperty);
+			set => SetValue(PinnedTabsInSeparateRowProperty, value);
+		}
+
+		/// <inheritdoc/>
+		protected override void OnInitialized(EventArgs e)
+		{
+			base.OnInitialized(e);
+
+			// The panel sits in the template of a LayoutDocumentPaneControl, in every theme. Its templated
+			// parent is known by now, and is bound as the source because it is not a property a binding
+			// could follow.
+			if (TemplatedParent == null) return;
+			if (ReadLocalValue(PinnedTabsInSeparateRowProperty) == DependencyProperty.UnsetValue)
+				SetBinding(PinnedTabsInSeparateRowProperty, new Binding("Model.Root.Manager.DocumentPinnedTabsInSeparateRow") { Source = TemplatedParent });
+			SetBinding(PinnedTabsCountProperty, new Binding("Model.PinnedChildrenCount") { Source = TemplatedParent });
 		}
 
 		/// <inheritdoc/>
@@ -31,18 +66,110 @@ namespace AvalonDock.Controls
 				desideredSize.Height = Math.Max(desideredSize.Height, child.DesiredSize.Height);
 			}
 
+			if (SplitPinnedTabs(out var pinnedTabs, out var otherTabs))
+			{
+				var pinnedSize = MeasurePinnedRows(pinnedTabs, availableSize.Width);
+				desideredSize = new Size(
+					Math.Max(pinnedSize.Width, otherTabs.Sum(tab => tab.DesiredSize.Width)),
+					pinnedSize.Height + otherTabs.Max(tab => tab.DesiredSize.Height));
+			}
+
 			return new Size(Math.Min(desideredSize.Width, availableSize.Width), desideredSize.Height);
 		}
 
 		/// <inheritdoc/>
 		protected override Size ArrangeOverride(Size finalSize)
 		{
-			var visibleChildren = Children.Cast<UIElement>().Where(ch => ch.Visibility != System.Windows.Visibility.Collapsed);
+			bool arranged;
+			if (SplitPinnedTabs(out var pinnedTabs, out var otherTabs))
+			{
+				// The pinned tabs have rows of their own, in which they are all shown; the other tabs
+				// follow below, laid out as they would be without pinned tabs.
+				var top = ArrangePinnedRows(pinnedTabs, finalSize.Width);
+				arranged = ArrangeTabLine(otherTabs, top, finalSize.Width, Math.Max(finalSize.Height - top, 0.0));
+			}
+			else
+			{
+				arranged = ArrangeTabLine(VisibleTabs(), 0.0, finalSize.Width, finalSize.Height);
+			}
+
+			return arranged ? finalSize : ArrangeOverride(finalSize);
+		}
+
+		private List<UIElement> VisibleTabs() => Children.Cast<UIElement>().Where(ch => ch.Visibility != System.Windows.Visibility.Collapsed).ToList();
+
+		/// <summary>
+		/// Separates the pinned tabs from the others when they are shown in rows of their own, which
+		/// needs tabs of both kinds.
+		/// </summary>
+		private bool SplitPinnedTabs(out List<UIElement> pinnedTabs, out List<UIElement> otherTabs)
+		{
+			pinnedTabs = null;
+			otherTabs = null;
+			if (!PinnedTabsInSeparateRow) return false;
+
+			var tabs = VisibleTabs().ToLookup(tab => (tab as ContentControl)?.Content is LayoutContent content && content.IsPinned);
+			if (!tabs[true].Any() || !tabs[false].Any()) return false;
+			pinnedTabs = tabs[true].ToList();
+			otherTabs = tabs[false].ToList();
+			return true;
+		}
+
+		/// <summary>
+		/// Lays out the pinned tabs in as many rows as they need for all of them to be shown.
+		/// </summary>
+		/// <param name="tabs">The pinned tabs, already measured.</param>
+		/// <param name="width">The width of a row.</param>
+		/// <param name="place">Called with each tab and its place, or <see langword="null"/> to measure only.</param>
+		/// <returns>The width of the widest row and the bottom of the last one.</returns>
+		private static Size LayOutPinnedRows(List<UIElement> tabs, double width, Action<UIElement, Rect> place)
+		{
+			var rowWidth = 0.0;
+			var rowHeight = 0.0;
+			var widest = 0.0;
+			var top = 0.0;
+			foreach (var tab in tabs)
+			{
+				var size = tab.DesiredSize;
+				if (rowWidth > 0.0 && rowWidth + size.Width > width)
+				{
+					top += rowHeight;
+					rowWidth = 0.0;
+					rowHeight = 0.0;
+				}
+
+				place?.Invoke(tab, new Rect(rowWidth, top, size.Width, size.Height));
+				rowWidth += size.Width;
+				rowHeight = Math.Max(rowHeight, size.Height);
+				widest = Math.Max(widest, rowWidth);
+			}
+
+			return new Size(widest, top + rowHeight);
+		}
+
+		private static Size MeasurePinnedRows(List<UIElement> tabs, double width) => LayOutPinnedRows(tabs, width, null);
+
+		private static double ArrangePinnedRows(List<UIElement> tabs, double width)
+		{
+			return LayOutPinnedRows(tabs, width, (tab, place) =>
+			{
+				tab.Visibility = System.Windows.Visibility.Visible;
+				tab.Arrange(place);
+			}).Height;
+		}
+
+		/// <summary>
+		/// Arranges tabs on one line and hides those that do not fit.
+		/// </summary>
+		/// <returns><see langword="false"/> when the children were reordered to bring the selected tab
+		/// into view, so the panel has to be arranged again.</returns>
+		private static bool ArrangeTabLine(List<UIElement> visibleChildren, double top, double width, double height)
+		{
 			var offset = 0.0;
 			var skipAllOthers = false;
 			foreach (TabItem doc in visibleChildren)
 			{
-				if (skipAllOthers || offset + doc.DesiredSize.Width > finalSize.Width)
+				if (skipAllOthers || offset + doc.DesiredSize.Width > width)
 				{
 					bool isLayoutContentSelected = false;
 					var layoutContent = doc.Content as LayoutContent;
@@ -67,7 +194,7 @@ namespace AvalonDock.Controls
 						{
 							parentPane.MoveChild(contentIndex, firstIndex);
 							parentSelector.SelectedContentIndex = firstIndex;
-							return ArrangeOverride(finalSize);
+							return false;
 						}
 					}
 
@@ -77,12 +204,12 @@ namespace AvalonDock.Controls
 				else
 				{
 					doc.Visibility = System.Windows.Visibility.Visible;
-					doc.Arrange(new Rect(offset, 0.0, doc.DesiredSize.Width, finalSize.Height));
+					doc.Arrange(new Rect(offset, top, doc.DesiredSize.Width, height));
 					offset += doc.ActualWidth + doc.Margin.Left + doc.Margin.Right;
 				}
 			}
 
-			return finalSize;
+			return true;
 		}
 
 		/// <inheritdoc/>
