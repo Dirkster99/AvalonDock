@@ -21,7 +21,7 @@ A powerful WPF Document and Tool Window layout container for building Visual Stu
 
 AvalonDock is a WPF layout container that allows you to arrange documents and tool windows in ways similar to many well-known IDEs such as Visual Studio, Eclipse, and PhotoShop. It provides a complete docking system with floating windows, tabbed documents, auto-hide panels, and customizable themes.
 
-AvalonDock is used by [many open source and commercial projects](https://github.com/search?p=4&q=%22dirkster.avalondock%22&type=Code), including [Stride](https://github.com/stride3d/stride) (game engine), [Optick](https://github.com/bombomby/optick) (profiler), [RoslynPad](https://github.com/roslynpad/roslynpad) (C# editor), [DaxStudio](https://github.com/DaxStudio/DaxStudio) (DAX query tool), [Macad3D](https://github.com/Macad3D/Macad3D) (3D CAD), and Microsoft's [Profile Explorer](https://github.com/microsoft/profile-explorer).
+AvalonDock is used by [many open source and commercial projects](https://github.com/search?p=4&q=%22dirkster.avalondock%22&type=Code), including [Stride](https://github.com/stride3d/stride) (game engine), [Optick](https://github.com/bombomby/optick) (profiler), [RoslynPad](https://github.com/roslynpad/roslynpad) (C# editor), [OpenDevelop](https://github.com/lextudio/OpenDevelop) (LeXtudio's .NET IDE), [DaxStudio](https://github.com/DaxStudio/DaxStudio) (DAX query tool), [Macad3D](https://github.com/Macad3D/Macad3D) (3D CAD), and Microsoft's [Profile Explorer](https://github.com/microsoft/profile-explorer).
 
 ---
 

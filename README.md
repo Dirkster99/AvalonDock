@@ -16,6 +16,7 @@ AvalonDock is used by [many open source and commercial projects](https://github.
 - [Optick](https://github.com/bombomby/optick) — C++ Profiler for Games
 - [RoslynPad](https://github.com/roslynpad/roslynpad) — A cross-platform C# editor based on Roslyn and AvalonEdit
 - [WpfDesigner](https://github.com/icsharpcode/WpfDesigner) — The WPF Designer from SharpDevelop
+- [OpenDevelop](https://github.com/lextudio/OpenDevelop) — LeXtudio's free IDE for .NET programming languages, a fork of SharpDevelop
 - [DaxStudio](https://github.com/DaxStudio/DaxStudio) — DAX query tool for Power BI and Analysis Services
 - [Macad3D](https://github.com/Macad3D/Macad3D) — Free and open-source 3D Construction Tool
 - [Edi](https://dirkster99.github.io/Edi/) — Open source text editor IDE based on AvalonDock and AvalonEdit
