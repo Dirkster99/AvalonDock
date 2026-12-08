@@ -115,6 +115,49 @@ namespace AvalonDock.Layout
 			return true;
 		}
 
+		/// <summary>
+		/// Gets the number of pinned children. Pinned children are kept in front of the others.
+		/// </summary>
+		public int PinnedChildrenCount => CountPinnedChildren(null);
+
+		/// <summary>
+		/// Moves a child whose <see cref="LayoutContent.IsPinned"/> just changed to the boundary between
+		/// the pinned and the other children: a newly pinned child becomes the last pinned one and an
+		/// unpinned child the first of the others.
+		/// </summary>
+		/// <param name="child">The child to move.</param>
+		internal void MoveToPinBoundary(LayoutContent child)
+		{
+			var index = Children.IndexOf(child);
+
+			// The far end of the child's own side of the boundary; CoerceChildIndex stops it at the boundary.
+			if (index >= 0) MoveChild(index, child.IsPinned ? Children.Count - 1 : 0);
+		}
+
+		/// <inheritdoc/>
+		protected override int CoerceChildIndex(int index, LayoutContent child)
+		{
+			if (child == null) return index;
+			var pinnedOthers = CountPinnedChildren(child);
+
+			// Without pinned children nothing is constrained, and an invalid index still fails as before.
+			if (pinnedOthers == 0 && !child.IsPinned) return index;
+
+			// An unpinned child may not go in front of the pinned ones, a pinned child not behind them.
+			return child.IsPinned ? Math.Min(index, pinnedOthers) : Math.Max(index, pinnedOthers);
+		}
+
+		private int CountPinnedChildren(LayoutContent except)
+		{
+			var count = 0;
+			foreach (var child in Children)
+			{
+				if (child.IsPinned && !ReferenceEquals(child, except)) count++;
+			}
+
+			return count;
+		}
+
 		/// <inheritdoc/>
 		protected override void ChildMoved(int oldIndex, int newIndex)
 		{

@@ -2599,6 +2599,18 @@ namespace AvalonDock
 				Close(contentToClose);
 		}
 
+		/// <summary>Closes all docked and floating documents except the pinned ones.</summary>
+		internal void ExecuteCloseAllButPinnedCommand()
+		{
+			foreach (var contentToClose in UnpinnedDocuments().ToArray())
+				Close(contentToClose);
+		}
+
+		/// <summary>Gets the docked and floating documents that are not pinned.</summary>
+		/// <returns>The contents "Close All But Pinned" closes.</returns>
+		internal IEnumerable<LayoutContent> UnpinnedDocuments()
+			=> Layout.Descendents().OfType<LayoutContent>().Where(d => !d.IsPinned && (d.Parent is LayoutDocumentPane || d.Parent is LayoutDocumentFloatingWindow));
+
 		/// <summary>Closes the specified anchorable.</summary>
 		/// <param name="anchorable">The anchorable to close.</param>
 		internal virtual void ExecuteCloseCommand(LayoutAnchorable anchorable)
