@@ -217,9 +217,16 @@ public class DetachedWindowLifecycleTests : AutomationTestBase
 
 	/// <summary>The default anchorable context menu offers the detach entry.</summary>
 	/// <remarks>
+	/// <para>
 	/// Together with <see cref="DetachToWindowCommand_TogglesStandaloneWindow"/> this covers the "Window"
 	/// entry without opening the menu by mouse, which the FlaUI layout round trip test used to do and
 	/// which made it flaky.
+	/// </para>
+	/// <para>
+	/// The menu is read from the generic theme, where the default DockingManager style takes it from. A
+	/// manager hosted in a bare window does not resolve that style's dynamic resource reference, so its
+	/// <see cref="DockingManager.AnchorableContextMenu"/> stays empty in a unit test.
+	/// </para>
 	/// </remarks>
 	[Test]
 	public void DefaultAnchorableContextMenu_BindsWindowEntryToDetachToWindowCommand()
@@ -228,18 +235,17 @@ public class DetachedWindowLifecycleTests : AutomationTestBase
 
 		var failure = RunOnStaThread(() =>
 		{
-			var manager = CreateManager(out _);
-			var host = HostInWindow(manager);
-			try
+			var generic = new ResourceDictionary
 			{
-				var entry = manager.AnchorableContextMenu?.Items.OfType<MenuItem>().FirstOrDefault(item =>
-					BindingOperations.GetBinding(item, MenuItem.CommandProperty)?.Path?.Path == nameof(LayoutAnchorableItem.DetachToWindowCommand));
-				header = entry?.Header as string;
-			}
-			finally
-			{
-				host.Close();
-			}
+				Source = new Uri("pack://application:,,,/AvalonDock;component/Themes/generic.xaml", UriKind.Absolute)
+			};
+
+			var menu = generic["AnchorableContextMenu"] as ContextMenu
+				?? throw new InvalidOperationException("The generic theme should define an AnchorableContextMenu.");
+
+			var entry = menu.Items.OfType<MenuItem>().FirstOrDefault(item =>
+				BindingOperations.GetBinding(item, MenuItem.CommandProperty)?.Path?.Path == nameof(LayoutAnchorableItem.DetachToWindowCommand));
+			header = entry?.Header as string;
 		});
 
 		Assert.That(failure, Is.Null, failure?.ToString());
