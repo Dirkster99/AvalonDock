@@ -83,7 +83,7 @@ Extends `LayoutItem` for documents. Inherits all `LayoutItem` properties.
 | `LayoutDocumentTabItem` | Individual document tab. |
 | `LayoutAnchorableTabItem` | Individual anchorable tab. |
 | `AnchorablePaneTabPanel` | Tab strip for anchorable panes. |
-| `DocumentPaneTabPanel` | Tab strip for document panes. |
+| `DocumentPaneTabPanel` | Tab strip for document panes. `PinnedTabsInSeparateRow` puts the pinned tabs in rows of their own; it follows `DockingManager.DocumentPinnedTabsInSeparateRow` unless set. |
 
 ---
 

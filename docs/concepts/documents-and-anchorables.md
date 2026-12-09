@@ -89,6 +89,25 @@ document.IsPinned = false;  // becomes the first of the other tabs
 
 A pane without pinned tabs behaves exactly as before.
 
+#### A Row for the Pinned Tabs
+
+By default the pinned tabs share the row of the other tabs. Set
+`DockingManager.DocumentPinnedTabsInSeparateRow` to give them rows of their own, above the others:
+
+```xml
+<DockingManager DocumentPinnedTabsInSeparateRow="True" />
+```
+
+- Every pinned tab is shown: pinned tabs that do not fit in one row wrap onto another.
+- The other tabs keep their single row below, where a tab that does not fit is hidden and a
+  selected one is brought to the front, as before.
+- A pane whose tabs are all pinned, or all unpinned, has one row.
+
+The setting is a display preference of the `DockingManager` and is not stored in the layout file.
+It works in every theme, because the rows are laid out by `DocumentPaneTabPanel`. A theme or a
+custom pane template can set `DocumentPaneTabPanel.PinnedTabsInSeparateRow` on its panel to decide
+for itself instead of following the `DockingManager`.
+
 ### Events
 
 | Event | Description |
