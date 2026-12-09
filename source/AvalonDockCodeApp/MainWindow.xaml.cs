@@ -306,7 +306,7 @@ namespace ToggleTestApp
 			return JsonSerializer.Serialize(new Dictionary<string, object>
 			{
 				["count"] = anchorables.Length,
-				["anchorables"] = anchorables.Select(a => new Dictionary<string, object>
+				["anchorables"] = anchorables.Select(a => new Dictionary<string, object?>
 				{
 					["title"] = a.Title,
 					["contentId"] = a.ContentId,
@@ -358,7 +358,7 @@ namespace ToggleTestApp
 		public string QueryShortcuts()
 		{
 			var bindings = InputBindings.OfType<KeyBinding>()
-				.Select(b => new Dictionary<string, object>
+				.Select(b => new Dictionary<string, object?>
 				{
 					["gesture"] = DescribeGesture(b.Gesture),
 					["key"] = b.Gesture is KeyGesture keyGesture ? keyGesture.Key.ToString() : null,
@@ -501,7 +501,7 @@ namespace ToggleTestApp
 				string.Equals(b.Anchorable.ContentId, contentIdOrTitle, StringComparison.Ordinal)
 				|| string.Equals(b.Content?.ToString(), contentIdOrTitle, StringComparison.Ordinal));
 
-		private static Dictionary<string, object> DescribeToggleButton(ToggleDockButton button)
+		private static Dictionary<string, object?> DescribeToggleButton(ToggleDockButton button)
 			=> new()
 			{
 				["contentId"] = button.Anchorable.ContentId,
