@@ -572,8 +572,10 @@ namespace AvalonDock.Layout
 
 			// A content, or a pane or panel with contents of its own, can bring a preview along that was
 			// marked before the layout could be asked for the current one.
+			// A content whose parent is the layout itself is not joining: a document that is closed as
+			// the last one of its pane is parked there on its way out.
 			if (element.Parent is LayoutGroupBase parentGroup) parentGroup.RunWhenChildrenCanChange(() => KeepOnePreview(element));
-			else KeepOnePreview(element);
+			else if (element is ILayoutContainer) KeepOnePreview(element);
 		}
 
 		/// <summary>
@@ -583,6 +585,7 @@ namespace AvalonDock.Layout
 		private void KeepOnePreview(LayoutElement added)
 		{
 			if (!ReferenceEquals(added.Root, this)) return;
+			if (added is LayoutContent && !(added.Parent is LayoutGroupBase)) return;
 			var broughtAlong = added is LayoutContent addedContent
 				? (addedContent.IsPreview ? addedContent : null)
 				: added.Descendents().OfType<LayoutContent>().LastOrDefault(content => content.IsPreview);
