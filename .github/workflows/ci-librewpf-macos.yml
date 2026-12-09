@@ -1,0 +1,36 @@
+# The macOS leg of the LibreWPF DevFlow suite, in its own workflow so its result stays out of
+# "CI (LibreWPF)". GitHub's hosted macOS arm64 pool is often out of capacity; a job no runner picks up
+# ("not acquired by Runner") ends as a failure although no test ran, and continue-on-error does not
+# cover a job that never started. Here such a miss only marks this run, and the check is not required.
+# The steps themselves live in ci-librewpf.yml; to re-run macOS on demand, dispatch that workflow
+# with legs=macos-arm64.
+name: CI (LibreWPF macOS)
+
+on:
+  pull_request:
+    branches: [master, 'release/**']
+  # Same filter as ci-librewpf.yml.
+  push:
+    branches: [librewpf]
+    paths-ignore:
+      - 'source/AutomationTest/**'
+      - 'source/AvalonDock.sln'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/docs.yml'
+      - 'docs/**'
+      - '**/*.md'
+
+# A newer push supersedes a run that is still going. Must differ from the called workflow's group.
+concurrency:
+  group: ci-librewpf-macos-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    uses: ./.github/workflows/ci-librewpf.yml
+    with:
+      legs: macos-arm64
