@@ -58,6 +58,7 @@ A `LayoutDocument` represents a piece of content that the user is actively worki
 | `IsSelected` | `bool` | Whether this document's tab is selected in its pane. |
 | `IsPinned` | `bool` | Whether the tab is pinned. Default: `false`. See [Pinned Tabs](#pinned-tabs). |
 | `IsPreview` | `bool` | Whether this is the preview tab. Default: `false`. See [Preview Tab](#preview-tab). |
+| `TabColor` | `Brush` | A color that marks the tab. Default: `null`. See [Tab Color](#tab-color). |
 | `IconSource` | `ImageSource` | Icon displayed on the tab. |
 | `ToolTip` | `object` | Tooltip shown when hovering the tab. |
 
@@ -150,6 +151,28 @@ documentPane.Children.Add(new LayoutDocument { Title = "File.cs", Content = view
 - `IsPreview` is not stored in the layout file, so a restored layout has no preview.
 - Every built-in theme shows a keep-open button and an italic title on the preview tab and offers
   the context menu entry.
+
+### Tab Color
+
+A host can mark a document tab with a color, to tell tabs apart at a glance: one color per
+project or per file type, as Visual Studio offers. Set `TabColor` on the content, or bind
+`LayoutItem.TabColor` in the `LayoutItemContainerStyle`:
+
+```csharp
+document.TabColor = Brushes.SteelBlue;
+```
+
+```xml
+<Style TargetType="{x:Type avalonDock:LayoutItem}">
+    <Setter Property="TabColor" Value="{Binding Model.TabColor}" />
+</Style>
+```
+
+- The default theme and the VS2013 themes draw the color as a stripe along the top of the tab,
+  and tint a tab that is not selected. Other themes ignore it.
+- AvalonDock only draws the color: which tab gets which color is up to the host. `null`, the
+  default, leaves the tab as it is.
+- `TabColor` is not stored in the layout file.
 
 ### Events
 

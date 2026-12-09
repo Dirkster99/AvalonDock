@@ -478,6 +478,25 @@ namespace AvalonDock.Layout
 
 		private bool _isPreview;
 
+		private Brush _tabColor;
+
+		/// <summary>
+		/// Gets or sets the color that marks this content's document tab, or <see langword="null"/> for none.
+		/// A host uses it to tell tabs apart at a glance, for example one color per project or per file type.
+		/// The generic and VS2013 themes draw it as a stripe along the tab and tint a tab that is not selected;
+		/// other themes ignore it. The value is not stored in a layout file.
+		/// </summary>
+		public Brush TabColor
+		{
+			get => _tabColor;
+			set
+			{
+				if (ReferenceEquals(_tabColor, value)) return;
+				_tabColor = value;
+				RaisePropertyChanged(nameof(TabColor));
+			}
+		}
+
 		/// <summary>
 		/// Gets or sets a value indicating whether this content is the preview. The preview keeps its
 		/// tab behind the other tabs of its <see cref="LayoutDocumentPane"/>, where the tab panel shows

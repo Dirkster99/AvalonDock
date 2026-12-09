@@ -315,6 +315,18 @@
 										Background="{TemplateBinding Background}"
 										BorderBrush="{Binding Background, RelativeSource={RelativeSource Self}}"
 										BorderThickness="0,0,0,2" />
+									<!--  LayoutContent.TabColor: a tint on a tab that is not selected, and a stripe along the top of the tab  -->
+									<Border
+										x:Name="TabColorTint"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False"
+										Opacity="0.3" />
+									<Border
+										x:Name="TabColorStripe"
+										Height="3"
+										VerticalAlignment="Top"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False" />
 									<ContentPresenter
 										x:Name="Content"
 										HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
@@ -326,6 +338,11 @@
 								<ControlTemplate.Triggers>
 									<Trigger Property="Selector.IsSelected" Value="true">
 										<Setter Property="Panel.ZIndex" Value="1" />
+									</Trigger>
+
+									<!--  LayoutContent.TabColor  -->
+									<Trigger Property="Selector.IsSelected" Value="true">
+										<Setter TargetName="TabColorTint" Property="Visibility" Value="Collapsed" />
 									</Trigger>
 
 									<!--  Document Well : Tab / Selected, active  -->
