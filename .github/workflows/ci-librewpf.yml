@@ -412,11 +412,47 @@ jobs:
           # requested and where surface creation stopped. The apps' console logs are uploaded as an
           # artifact, so a failure here is diagnosable without another run.
           PROGPU_BACKEND_DIAGNOSTICS: '1'
+        # The suite runs under its own watchdog, 5 minutes inside the step timeout. On macOS a hung suite
+        # left to the step timeout took the runner down with it ("lost communication with the server",
+        # 45 minutes, no log and no artifacts), so the hang could not be diagnosed. The watchdog records
+        # the processes (and, on macOS, their stacks), kills them hard, and fails the step, leaving the
+        # runner alive for the always() steps below to upload everything.
         run: |
           $exe = if ($IsWindows) { './AvalonDock.DevFlowIntegrationTests.exe' } else { './AvalonDock.DevFlowIntegrationTests' }
           $extra = if ($env:TEST_ARGS) { $env:TEST_ARGS -split ' ' } else { @() }
-          & $exe --report-ctrf --results-directory "$env:GITHUB_WORKSPACE/TestResults" @extra
-          exit $LASTEXITCODE
+          $results = "$env:GITHUB_WORKSPACE/TestResults"
+          $minutes = 25
+          $suite = Start-Process -FilePath $exe -ArgumentList (@('--report-ctrf', '--results-directory', $results) + $extra) -NoNewWindow -PassThru
+          $null = $suite.Handle   # keeps the exit code readable once the process is gone
+          if ($suite.WaitForExit($minutes * 60 * 1000)) {
+            exit $suite.ExitCode
+          }
+
+          Write-Host "::error::The DevFlow suite did not finish in $minutes minutes; recording the hung processes and stopping them."
+          $hang = Join-Path $results 'hang'
+          New-Item -ItemType Directory -Force $hang | Out-Null
+          $pattern = 'DevFlowIntegrationTests|TestApp|AvalonDockCodeApp'
+          if ($IsWindows) {
+            $procs = Get-Process | Where-Object { $_.ProcessName -match $pattern }
+            Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 25 Id, ProcessName, WorkingSet64, CPU, StartTime |
+              Format-Table -AutoSize | Out-String -Width 300 | Tee-Object (Join-Path $hang 'processes.txt') | Write-Host
+          } else {
+            $ps = ps -Ao pid,ppid,rss,%cpu,etime,command
+            $ps | Set-Content (Join-Path $hang 'processes.txt')
+            $ps | Select-Object -First 1 | Write-Host
+            $ps | Where-Object { $_ -match "$pattern|dotnet" } | Write-Host
+            $procs = Get-Process | Where-Object { $_.Path -match $pattern -or $_.ProcessName -match $pattern }
+            if ($IsMacOS) {
+              foreach ($proc in $procs) {
+                # sample(1) records every thread's stack for 3 seconds: where each process is stuck.
+                sample $proc.Id 3 -file (Join-Path $hang "sample-$($proc.ProcessName)-$($proc.Id).txt") 2>&1 | Out-Null
+              }
+            }
+          }
+          $procs | Select-Object Id, ProcessName | Format-Table -AutoSize | Out-String | Write-Host
+          try { $suite.Kill($true) } catch { }
+          $procs | Stop-Process -Force -ErrorAction SilentlyContinue
+          exit 124
 
       # upload-artifact computes one root for all its paths, and the runner temp folder is not under
       # the workspace on Windows ("is not a parent directory of ...avalondock-devflow-testapp-9223.log"),
