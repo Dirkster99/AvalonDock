@@ -171,6 +171,7 @@ The serializer does **not** preserve:
 - ❌ Actual UI content (restored via callback)
 - ❌ View model state (you must persist this separately)
 - ❌ Runtime event handlers
+- ❌ The preview tab (`IsPreview`) — a restored layout has no preview
 - ❌ `ToolTip` — it belongs to the content, not to the layout, and is pushed down from the view every
   time the view is attached
 

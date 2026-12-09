@@ -793,6 +793,7 @@
 		<MenuItem Command="{Binding Path=CloseAllButPinnedCommand}" Header="{x:Static avalonDockProperties:Resources.Document_CloseAllButPinned}" />
 		<MenuItem Command="{Binding Path=TogglePinCommand}" Header="{x:Static avalonDockProperties:Resources.Document_PinTab}" Visibility="{Binding Path=IsPinned, Mode=OneWay, Converter={avalonDockConverters:InverseBoolToVisibilityConverter}}" />
 		<MenuItem Command="{Binding Path=TogglePinCommand}" Header="{x:Static avalonDockProperties:Resources.Document_UnpinTab}" Visibility="{Binding Path=IsPinned, Mode=OneWay, Converter={avalonDockConverters:BoolToVisibilityConverter}}" />
+		<MenuItem Command="{Binding Path=KeepOpenCommand}" Header="{x:Static avalonDockProperties:Resources.Document_KeepTabOpen}" Visibility="{Binding Path=IsPreview, Mode=OneWay, Converter={avalonDockConverters:BoolToVisibilityConverter}}" />
 		<MenuItem Command="{Binding Path=FloatCommand}" Header="{x:Static avalonDockProperties:Resources.Document_Float}" />
 		<MenuItem Command="{Binding Path=DockAsDocumentCommand}" Header="{x:Static avalonDockProperties:Resources.Document_DockAsDocument}" />
 		<MenuItem
@@ -945,6 +946,21 @@
 									Visibility="Collapsed">
 									<Image x:Name="DocumentPinGlyph" RenderTransformOrigin="0.5,0.5" Source="/AvalonDock;component/Themes/Generic/Images/PinAutoHide.png" />
 								</Button>
+								<!--  Shown on the preview tab only; clicking it keeps the tab open as an ordinary tab  -->
+								<Button
+									x:Name="DocumentKeepOpenButton"
+									Grid.Column="1"
+									Command="{Binding Path=LayoutItem.KeepOpenCommand, RelativeSource={RelativeSource TemplatedParent}}"
+									Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+									ToolTip="{x:Static avalonDockProperties:Resources.Document_KeepTabOpen}"
+									Visibility="Collapsed">
+									<Path
+										Width="10"
+										Height="8"
+										Data="M0,4 L4,0 L4,3 L10,3 L10,5 L4,5 L4,8 Z"
+										Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+										Stretch="Uniform" />
+								</Button>
 								<Button
 									x:Name="DocumentCloseButton"
 									Grid.Column="2"
@@ -991,6 +1007,10 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentPinButton" Property="Visibility" Value="Visible" />
 						</MultiDataTrigger>
+						<DataTrigger Binding="{Binding Path=IsPreview}" Value="True">
+							<Setter TargetName="DocumentKeepOpenButton" Property="Visibility" Value="Visible" />
+							<Setter Property="FontStyle" Value="Italic" />
+						</DataTrigger>
 						<MultiDataTrigger>
 							<MultiDataTrigger.Conditions>
 								<Condition Binding="{Binding Path=IsSelected}" Value="True" />

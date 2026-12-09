@@ -85,6 +85,15 @@ namespace AvalonDock.Layout
 		protected virtual int CoerceChildIndex(int index, T child) => index;
 
 		/// <summary>
+		/// Called after a child was inserted into <see cref="Children"/> and the change was announced,
+		/// so the collection may be changed again.
+		/// </summary>
+		/// <param name="child">The inserted child.</param>
+		protected virtual void OnChildInserted(T child)
+		{
+		}
+
+		/// <summary>
 		/// Removes the child at.
 		/// </summary>
 		/// <param name="childIndex">The child index.</param>
@@ -244,7 +253,10 @@ namespace AvalonDock.Layout
 
 			/// <inheritdoc/>
 			protected override void InsertItem(int index, T item)
-				=> base.InsertItem(_owner.CoerceChildIndex(index, item), item);
+			{
+				base.InsertItem(_owner.CoerceChildIndex(index, item), item);
+				_owner.OnChildInserted(item);
+			}
 
 			/// <inheritdoc/>
 			protected override void MoveItem(int oldIndex, int newIndex)

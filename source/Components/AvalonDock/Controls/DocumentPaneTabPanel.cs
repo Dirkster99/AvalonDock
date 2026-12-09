@@ -165,11 +165,24 @@ namespace AvalonDock.Controls
 		/// into view, so the panel has to be arranged again.</returns>
 		private static bool ArrangeTabLine(List<UIElement> visibleChildren, double top, double width, double height)
 		{
+			// The preview tab is always shown, at the far end of the line: the other tabs share what
+			// is left of the width.
+			var previewTab = visibleChildren.OfType<TabItem>().LastOrDefault(tab => tab.Content is LayoutContent content && content.IsPreview);
+			var previewWidth = previewTab == null ? 0.0 : Math.Min(previewTab.DesiredSize.Width, width);
+			var tabsWidth = width - previewWidth;
+			if (previewTab != null)
+			{
+				previewTab.Visibility = System.Windows.Visibility.Visible;
+				previewTab.Arrange(new Rect(tabsWidth, top, previewWidth, height));
+			}
+
 			var offset = 0.0;
 			var skipAllOthers = false;
 			foreach (TabItem doc in visibleChildren)
 			{
-				if (skipAllOthers || offset + doc.DesiredSize.Width > width)
+				if (ReferenceEquals(doc, previewTab)) continue;
+
+				if (skipAllOthers || offset + doc.DesiredSize.Width > tabsWidth)
 				{
 					bool isLayoutContentSelected = false;
 					var layoutContent = doc.Content as LayoutContent;

@@ -205,6 +205,15 @@ namespace AvalonDock.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Keep Tab Open.
+        /// </summary>
+        public static string Document_KeepTabOpen {
+            get {
+                return ResourceManager.GetString("Document_KeepTabOpen", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Pin Tab.
         /// </summary>
         public static string Document_PinTab {

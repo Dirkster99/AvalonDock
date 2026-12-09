@@ -192,6 +192,9 @@
   <data name="Document_UnpinTab" xml:space="preserve">
     <value>Unpin Tab</value>
   </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Keep Tab Open</value>
+  </data>
   <data name="Window_Maximize" xml:space="preserve">
     <value>Maximize</value>
   </data>

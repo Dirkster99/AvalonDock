@@ -83,6 +83,7 @@ Abstract base class for `LayoutDocument` and `LayoutAnchorable`.
 | `IsSelected` | `bool` | Whether this content's tab is selected. |
 | `IsLastFocusedDocument` | `bool` | Whether this was the last focused document. |
 | `IsPinned` | `bool` | Whether the tab is pinned, which keeps it in front of the other tabs of its `LayoutDocumentPane`. |
+| `IsPreview` | `bool` | Whether this content is the preview of the layout, which the next preview replaces. |
 | `CanFloat` | `bool` | Whether this content can be floated. |
 | `IconSource` | `ImageSource` | Icon displayed on the tab. |
 | `ToolTip` | `object` | Tab tooltip. |

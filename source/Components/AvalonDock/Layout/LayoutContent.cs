@@ -467,9 +467,54 @@ namespace AvalonDock.Layout
 			set
 			{
 				if (_isPinned == value) return;
+
+				// Pinning keeps a preview tab open: it stops being the preview before it moves.
+				if (value) IsPreview = false;
 				_isPinned = value;
 				(Parent as LayoutDocumentPane)?.MoveToPinBoundary(this);
 				RaisePropertyChanged(nameof(IsPinned));
+			}
+		}
+
+		private bool _isPreview;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether this content is the preview. The preview keeps its
+		/// tab behind the other tabs of its <see cref="LayoutDocumentPane"/>, where the tab panel shows
+		/// it at the far end, and a layout has one preview at most: the next content that becomes the
+		/// preview takes the place of the current one, which is closed. Clear the value, or pin the
+		/// content, to keep it open as an ordinary tab. The value is not stored in a layout file.
+		/// </summary>
+		public bool IsPreview
+		{
+			get => _isPreview;
+			set
+			{
+				if (_isPreview == value) return;
+				if (value)
+				{
+					// A pinned tab is kept open on purpose, so it is unpinned rather than left in both states.
+					IsPinned = false;
+					ReplaceOtherPreviews();
+				}
+
+				_isPreview = value;
+				if (value) (Parent as LayoutDocumentPane)?.MoveToEnd(this);
+				RaisePropertyChanged(nameof(IsPreview));
+			}
+		}
+
+		/// <summary>
+		/// Closes the other previews of this content's layout, because this content is taking their
+		/// place. A preview that refuses to close stays open as an ordinary tab.
+		/// </summary>
+		internal void ReplaceOtherPreviews()
+		{
+			if (!(Root is LayoutRoot layoutRoot)) return;
+			foreach (var other in layoutRoot.Descendents().OfType<LayoutContent>().Where(c => c.IsPreview && !ReferenceEquals(c, this)).ToArray())
+			{
+				other.Close();
+				if (other.Parent != null) other.IsPreview = false;
 			}
 		}
 

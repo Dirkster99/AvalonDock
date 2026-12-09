@@ -118,7 +118,7 @@ namespace AvalonDock.Layout
 		/// <summary>
 		/// Gets the number of pinned children. Pinned children are kept in front of the others.
 		/// </summary>
-		public int PinnedChildrenCount => CountPinnedChildren(null);
+		public int PinnedChildrenCount => Children.Count(c => c.IsPinned);
 
 		/// <summary>
 		/// Moves a child whose <see cref="LayoutContent.IsPinned"/> just changed to the boundary between
@@ -138,28 +138,50 @@ namespace AvalonDock.Layout
 			RaisePropertyChanged(nameof(PinnedChildrenCount));
 		}
 
+		/// <summary>
+		/// Moves a child that just became the preview behind the other children.
+		/// </summary>
+		/// <param name="child">The child to move.</param>
+		internal void MoveToEnd(LayoutContent child)
+		{
+			var index = Children.IndexOf(child);
+			if (index >= 0) MoveChild(index, Children.Count - 1);
+		}
+
 		/// <inheritdoc/>
 		protected override int CoerceChildIndex(int index, LayoutContent child)
 		{
 			if (child == null) return index;
-			var pinnedOthers = CountPinnedChildren(child);
 
-			// Without pinned children nothing is constrained, and an invalid index still fails as before.
-			if (pinnedOthers == 0 && !child.IsPinned) return index;
-
-			// An unpinned child may not go in front of the pinned ones, a pinned child not behind them.
-			return child.IsPinned ? Math.Min(index, pinnedOthers) : Math.Max(index, pinnedOthers);
-		}
-
-		private int CountPinnedChildren(LayoutContent except)
-		{
-			var count = 0;
-			foreach (var child in Children)
+			// The index counts the other children, for an insertion as for a move.
+			int others = 0, pinnedOthers = 0, previewOthers = 0;
+			foreach (var other in Children)
 			{
-				if (child.IsPinned && !ReferenceEquals(child, except)) count++;
+				if (ReferenceEquals(other, child)) continue;
+				others++;
+				if (other.IsPinned) pinnedOthers++;
+				else if (other.IsPreview) previewOthers++;
 			}
 
-			return count;
+			// The preview is the last child.
+			if (child.IsPreview) return others;
+
+			// Without pinned or preview children nothing is constrained, and an invalid index still fails as before.
+			if (pinnedOthers == 0 && previewOthers == 0 && !child.IsPinned) return index;
+
+			// An unpinned child may not go in front of the pinned ones, a pinned child not behind them,
+			// and neither behind the preview.
+			var coerced = child.IsPinned ? Math.Min(index, pinnedOthers) : Math.Max(index, pinnedOthers);
+			return Math.Min(coerced, others - previewOthers);
+		}
+
+		/// <inheritdoc/>
+		protected override void OnChildInserted(LayoutContent child)
+		{
+			// The layout has one preview: a preview added from outside takes the place of the current one.
+			// The current one is closed after the insertion, so a pane that held nothing else is not
+			// collected as empty in between.
+			if (child != null && child.IsPreview) child.ReplaceOtherPreviews();
 		}
 
 		/// <inheritdoc/>
