@@ -154,6 +154,31 @@ template does the same to support it.
 
 The setting is a display preference of the `DockingManager` and is not stored in the layout file.
 
+### Tab Appearance
+
+A few display preferences of the `DockingManager` change how the document tabs look, as the tab
+options of Visual Studio do:
+
+```xml
+<DockingManager
+    ShowCloseButtonOnDocumentTabs="False"
+    BoldSelectedDocumentTabs="True"
+    DocumentTabMinWidth="80"
+    DocumentTabMaxWidth="240" />
+```
+
+- `ShowCloseButtonOnDocumentTabs` (default `True`): without the button a document is still closed
+  from the context menu of its tab, with the middle mouse button or by a command.
+- `BoldSelectedDocumentTabs` (default `False`): the selected tab of each pane shows its title in
+  bold.
+- `DocumentTabMinWidth` (default `0`) and `DocumentTabMaxWidth` (default: no limit): a tab is as
+  wide as its content within these limits. A maximum below the minimum loses to it.
+  [Tabs on a side](#tabs-on-a-side) are not limited: they are all as wide as the list.
+
+The two widths work in every theme, because `DocumentPaneTabPanel` applies them. The close button
+and the bold title are supported by the default theme and the VS2013 themes; other themes ignore
+them. None of the settings is stored in the layout file.
+
 ### Preview Tab
 
 The preview tab shows a document the user is only looking at, as in Visual Studio: opening the next

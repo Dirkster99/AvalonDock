@@ -1902,6 +1902,89 @@ namespace AvalonDock
 			set => SetValue(ShowPinButtonOnUnpinnedDocumentTabsProperty, value);
 		}
 
+		/// <summary><see cref="ShowCloseButtonOnDocumentTabs"/> dependency property.</summary>
+		public static readonly DependencyProperty ShowCloseButtonOnDocumentTabsProperty = DependencyProperty.Register(nameof(ShowCloseButtonOnDocumentTabs), typeof(bool), typeof(DockingManager),
+			new FrameworkPropertyMetadata(true));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether a document tab has a close button.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see langword="true"/>. Without the button a document is still closed from the tab's context menu, with the middle mouse
+		/// button or by a command. The default and VS2013 themes support the value; other themes keep the button.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets whether a document tab has a close button.")]
+		[Category("Document")]
+		public bool ShowCloseButtonOnDocumentTabs
+		{
+			get => (bool)GetValue(ShowCloseButtonOnDocumentTabsProperty);
+			set => SetValue(ShowCloseButtonOnDocumentTabsProperty, value);
+		}
+
+		/// <summary><see cref="BoldSelectedDocumentTabs"/> dependency property.</summary>
+		public static readonly DependencyProperty BoldSelectedDocumentTabsProperty = DependencyProperty.Register(nameof(BoldSelectedDocumentTabs), typeof(bool), typeof(DockingManager),
+			new FrameworkPropertyMetadata(false));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the selected tab of each document pane shows its title in bold.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see langword="false"/>. The default and VS2013 themes support the value; other themes ignore it.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets whether the selected document tab shows its title in bold.")]
+		[Category("Document")]
+		public bool BoldSelectedDocumentTabs
+		{
+			get => (bool)GetValue(BoldSelectedDocumentTabsProperty);
+			set => SetValue(BoldSelectedDocumentTabsProperty, value);
+		}
+
+		/// <summary><see cref="DocumentTabMinWidth"/> dependency property.</summary>
+		public static readonly DependencyProperty DocumentTabMinWidthProperty = DependencyProperty.Register(nameof(DocumentTabMinWidth), typeof(double), typeof(DockingManager),
+			new FrameworkPropertyMetadata(0.0), IsValidDocumentTabMinWidth);
+
+		/// <summary>
+		/// Gets or sets the least width of a document tab.
+		/// </summary>
+		/// <remarks>
+		/// The default is 0: a tab is as wide as its content. The value does not apply to tabs listed on the left or the right
+		/// (<see cref="DocumentTabsPlacement"/>), which are all as wide as the list. Every theme that uses <see cref="Controls.DocumentPaneTabPanel"/> supports it.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets the least width of a document tab.")]
+		[Category("Document")]
+		public double DocumentTabMinWidth
+		{
+			get => (double)GetValue(DocumentTabMinWidthProperty);
+			set => SetValue(DocumentTabMinWidthProperty, value);
+		}
+
+		/// <summary><see cref="DocumentTabMaxWidth"/> dependency property.</summary>
+		public static readonly DependencyProperty DocumentTabMaxWidthProperty = DependencyProperty.Register(nameof(DocumentTabMaxWidth), typeof(double), typeof(DockingManager),
+			new FrameworkPropertyMetadata(double.PositiveInfinity), IsValidDocumentTabMaxWidth);
+
+		/// <summary>
+		/// Gets or sets the greatest width of a document tab; a longer title is trimmed.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see cref="double.PositiveInfinity"/>: a tab is as wide as its content. A value below <see cref="DocumentTabMinWidth"/>
+		/// loses to it. The value does not apply to tabs listed on the left or the right (<see cref="DocumentTabsPlacement"/>).
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets the greatest width of a document tab.")]
+		[Category("Document")]
+		public double DocumentTabMaxWidth
+		{
+			get => (double)GetValue(DocumentTabMaxWidthProperty);
+			set => SetValue(DocumentTabMaxWidthProperty, value);
+		}
+
+		private static bool IsValidDocumentTabMinWidth(object value) => value is double width && width >= 0 && !double.IsInfinity(width) && !double.IsNaN(width);
+
+		private static bool IsValidDocumentTabMaxWidth(object value) => value is double width && width >= 0 && !double.IsNaN(width);
+
 		/// <summary><see cref="IgnoreTabControlKeyBindings"/> dependency property.</summary>
 		public static readonly DependencyProperty IgnoreTabControlKeyBindingsProperty = DependencyProperty.Register(nameof(IgnoreTabControlKeyBindings), typeof(bool), typeof(DockingManager),
 					new FrameworkPropertyMetadata(null));

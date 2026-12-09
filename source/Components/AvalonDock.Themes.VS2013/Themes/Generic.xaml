@@ -1714,6 +1714,18 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentCloseButton" Property="Visibility" Value="Collapsed" />
 						</MultiDataTrigger>
+						<!--  DockingManager.ShowCloseButtonOnDocumentTabs: no close button on any tab  -->
+						<DataTrigger Binding="{Binding Path=Root.Manager.ShowCloseButtonOnDocumentTabs}" Value="False">
+							<Setter TargetName="DocumentCloseButton" Property="Visibility" Value="Collapsed" />
+						</DataTrigger>
+						<!--  DockingManager.BoldSelectedDocumentTabs: the selected tab of each pane has a bold title  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding Path=Root.Manager.BoldSelectedDocumentTabs}" Value="True" />
+								<Condition Binding="{Binding Path=IsSelected}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter Property="FontWeight" Value="Bold" />
+						</MultiDataTrigger>
 
 						<!--  Document Well : Tab : Button / Selected, inactive  -->
 						<MultiDataTrigger>
