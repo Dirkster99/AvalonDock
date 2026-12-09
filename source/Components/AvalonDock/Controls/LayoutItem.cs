@@ -604,6 +604,30 @@ namespace AvalonDock.Controls
 		}
 
 		/// <summary>
+		/// <see cref="TabColor"/> dependency property.
+		/// </summary>
+		public static readonly DependencyProperty TabColorProperty = DependencyProperty.Register(nameof(TabColor), typeof(Brush), typeof(LayoutItem),
+				new FrameworkPropertyMetadata(null, OnTabColorChanged));
+
+		/// <summary>
+		/// Gets or sets the color that marks the content's document tab, see <see cref="LayoutContent.TabColor"/>.
+		/// </summary>
+		[Bindable(true)]
+		[Description("Gets/sets the color that marks the content's document tab.")]
+		[Category("Other")]
+		public Brush TabColor
+		{
+			get => (Brush)GetValue(TabColorProperty);
+			set => SetValue(TabColorProperty, value);
+		}
+
+		private static void OnTabColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+		{
+			var item = (LayoutItem)d;
+			if (item.LayoutElement != null) item.LayoutElement.TabColor = (Brush)e.NewValue;
+		}
+
+		/// <summary>
 		/// <see cref="KeepOpenCommand"/> dependency property.
 		/// </summary>
 		public static readonly DependencyProperty KeepOpenCommandProperty = DependencyProperty.Register(nameof(KeepOpenCommand), typeof(ICommand), typeof(LayoutItem),
@@ -990,6 +1014,7 @@ namespace AvalonDock.Controls
 			// binding into a view model that has not been read yet.
 			if (LayoutElement.IsPinned) SetCurrentValue(IsPinnedProperty, true);
 			if (LayoutElement.IsPreview) SetCurrentValue(IsPreviewProperty, true);
+			if (LayoutElement.TabColor != null) SetCurrentValue(TabColorProperty, LayoutElement.TabColor);
 		}
 
 		/// <summary>
@@ -1061,6 +1086,8 @@ namespace AvalonDock.Controls
 				SetCurrentValue(IsPinnedProperty, LayoutElement.IsPinned);
 			if (e.PropertyName == nameof(LayoutContent.IsPreview) && LayoutElement != null)
 				SetCurrentValue(IsPreviewProperty, LayoutElement.IsPreview);
+			if (e.PropertyName == nameof(LayoutContent.TabColor) && LayoutElement != null)
+				SetCurrentValue(TabColorProperty, LayoutElement.TabColor);
 		}
 
 		private void LayoutElement_IsSelectedChanged(object sender, EventArgs e)
