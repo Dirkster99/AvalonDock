@@ -242,12 +242,14 @@ dockService.OpenDocument(tab);
 tab.TabColor = null;                                  // Unmark the tab again
 ```
 
-- A `DockingManager` bound through `DockLayout` paints the tab when the document is shown and follows
-  every later change; no `LayoutItemContainerStyle` setter is needed.
+- The docking manager binds the tab to the view model's `TabColor` by default, both through `DockLayout`
+  and through the classic `DocumentsSource`; no `LayoutItemContainerStyle` setter is needed. A
+  `TabColor` the style does set wins over the view model.
 - `null`, empty or text that is not a color leaves the tab unmarked.
 - The value is not stored with the layout, like `LayoutContent.TabColor`.
 - A view model of your own that does not derive from the base classes implements
-  `AvalonDock.Core.ITabColored` and raises `PropertyChanged` for `TabColor`.
+  `AvalonDock.Core.ITabColored` and raises `PropertyChanged` for `TabColor`. To bind some other
+  color text in a style, use `AvalonDock.Converters.TabColorTextToBrushConverter`.
 
 ---
 

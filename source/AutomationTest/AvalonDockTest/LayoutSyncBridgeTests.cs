@@ -158,6 +158,38 @@ public class LayoutSyncBridgeTests : AutomationTestBase
 		});
 	}
 
+	/// <summary>A tab color the host's <see cref="DockingManager.LayoutItemContainerStyle"/> sets wins over the view model's.</summary>
+	[Test]
+	public void DocumentTabColor_FromTheStyle_WinsOverTheViewModel()
+	{
+		Brush? shown = null;
+
+		var failure = RunOnStaThread(() =>
+		{
+			var manager = new DockingManager();
+			var style = new Style(typeof(AvalonDock.Controls.LayoutItem));
+			style.Setters.Add(new Setter(AvalonDock.Controls.LayoutItem.TabColorProperty, Brushes.Red));
+			manager.LayoutItemContainerStyle = style;
+			var host = HostInWindow(manager);
+			try
+			{
+				var service = new DockLayoutService(Array.Empty<IToolbox>());
+				var document = new Document { Id = "doc", Title = "doc", TabColor = "SteelBlue" };
+				service.OpenDocument(document);
+				manager.DockLayout = service.Layout;
+				Pump();
+				shown = DocumentOf(manager, document).TabColor;
+			}
+			finally
+			{
+				host.Close();
+			}
+		});
+
+		Assert.That(failure, Is.Null, failure?.ToString());
+		Assert.That(shown, Is.SameAs(Brushes.Red));
+	}
+
 	private static LayoutDocument DocumentOf(DockingManager manager, object content)
 		=> manager.Layout.Descendents().OfType<LayoutDocument>().Single(d => d.Content == content);
 

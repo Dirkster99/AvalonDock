@@ -4,9 +4,10 @@ namespace AvalonDock.Core
 	/// Optional extension of <see cref="IDockable"/>: a color that marks the dockable's document tab.
 	/// </summary>
 	/// <remarks>
-	/// The docking manager the layout is bound to pushes the color onto the tab of the dockable, and
-	/// again whenever the dockable raises <c>PropertyChanged</c> for <see cref="TabColor"/>. It is a
-	/// decision of the application, so the manager never writes it back.
+	/// The docking manager binds the tab of a content that implements this interface to
+	/// <see cref="TabColor"/>, whether the content comes through <c>DockLayout</c> or <c>DocumentsSource</c>,
+	/// unless the <c>LayoutItemContainerStyle</c> already sets the tab color. Raise <c>PropertyChanged</c>
+	/// for <see cref="TabColor"/> so the tab follows a change.
 	/// </remarks>
 	public interface ITabColored
 	{

@@ -5,7 +5,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
-using System.Windows.Media;
 using AvalonDock.Core;
 using AvalonDock.Layout;
 
@@ -22,8 +21,6 @@ namespace AvalonDock
 		private ObservableCollection<object> _anchorableModels;
 		private bool _isSyncing;
 		private readonly Dictionary<object, AnchorSide> _contentToSide = new Dictionary<object, AnchorSide>();
-		private readonly HashSet<INotifyPropertyChanged> _tabColorSources = new HashSet<INotifyPropertyChanged>();
-		private LayoutRoot _hookedLayout;
 
 		/// <summary>
 		/// Gets a read-only view of the content-to-side mapping populated during tree walk.
@@ -59,12 +56,6 @@ namespace AvalonDock
 
 			SubscribeToMvvm();
 			SubscribeToWpf();
-
-			_documentModels.CollectionChanged += OnModelsChanged;
-			_anchorableModels.CollectionChanged += OnModelsChanged;
-			SyncTabColorSources();
-			HookLayout(_manager.Layout);
-			ApplyTabColors();
 		}
 
 		/// <summary>
@@ -74,13 +65,6 @@ namespace AvalonDock
 		{
 			UnsubscribeFromWpf();
 			UnsubscribeFromMvvm();
-
-			HookLayout(null);
-			_documentModels.CollectionChanged -= OnModelsChanged;
-			_anchorableModels.CollectionChanged -= OnModelsChanged;
-			foreach (var source in _tabColorSources)
-				source.PropertyChanged -= OnDockablePropertyChanged;
-			_tabColorSources.Clear();
 
 			_manager.DocumentsSource = null;
 			_manager.AnchorablesSource = null;
@@ -172,120 +156,12 @@ namespace AvalonDock
 		{
 			_manager.ActiveContentChanged += OnWpfActiveContentChanged;
 			_manager.DocumentClosed += OnWpfDocumentClosed;
-			_manager.LayoutChanged += OnWpfLayoutChanged;
 		}
 
 		private void UnsubscribeFromWpf()
 		{
 			_manager.ActiveContentChanged -= OnWpfActiveContentChanged;
 			_manager.DocumentClosed -= OnWpfDocumentClosed;
-			_manager.LayoutChanged -= OnWpfLayoutChanged;
-		}
-
-		/// <summary>
-		/// Converts the color text of an <see cref="ITabColored"/> into the brush of <see cref="LayoutContent.TabColor"/>.
-		/// </summary>
-		/// <param name="text">Color text such as <c>"#4682B4"</c> or <c>"SteelBlue"</c>.</param>
-		/// <returns>A frozen brush, or <see langword="null"/> when the text is empty or not a color.</returns>
-		internal static Brush ToTabColorBrush(string text)
-		{
-			if (string.IsNullOrWhiteSpace(text))
-				return null;
-
-			try
-			{
-				var brush = new BrushConverter().ConvertFromInvariantString(text.Trim()) as Brush;
-				if (brush != null && brush.CanFreeze)
-					brush.Freeze();
-				return brush;
-			}
-			catch (Exception ex) when (ex is FormatException || ex is NotSupportedException || ex is ArgumentException)
-			{
-				return null;
-			}
-		}
-
-		/// <summary>Keeps the subscriptions to <see cref="ITabColored"/> models in step with the models handed to the manager.</summary>
-		private void OnModelsChanged(object sender, NotifyCollectionChangedEventArgs e) => SyncTabColorSources();
-
-		private void SyncTabColorSources()
-		{
-			var current = new HashSet<INotifyPropertyChanged>(
-				_documentModels.Concat(_anchorableModels).OfType<ITabColored>().OfType<INotifyPropertyChanged>());
-
-			foreach (var gone in _tabColorSources.Where(source => !current.Contains(source)).ToList())
-			{
-				gone.PropertyChanged -= OnDockablePropertyChanged;
-				_tabColorSources.Remove(gone);
-			}
-
-			foreach (var source in current)
-			{
-				if (_tabColorSources.Add(source))
-					source.PropertyChanged += OnDockablePropertyChanged;
-			}
-		}
-
-		private void HookLayout(LayoutRoot layout)
-		{
-			if (_hookedLayout != null)
-				_hookedLayout.ElementAdded -= OnLayoutElementAdded;
-
-			_hookedLayout = layout;
-
-			if (_hookedLayout != null)
-				_hookedLayout.ElementAdded += OnLayoutElementAdded;
-		}
-
-		private void OnWpfLayoutChanged(object sender, EventArgs e)
-		{
-			HookLayout(_manager.Layout);
-			ApplyTabColors();
-		}
-
-		/// <summary>
-		/// Gives content the manager has just put into the layout the tab color of its model.
-		/// </summary>
-		/// <remarks>
-		/// A model without a color leaves the content alone here, so a color the host binds through
-		/// the <see cref="DockingManager.LayoutItemContainerStyle"/> survives; only a change of the
-		/// model's <see cref="ITabColored.TabColor"/> clears it.
-		/// </remarks>
-		private void OnLayoutElementAdded(object sender, LayoutElementEventArgs e)
-		{
-			ApplyTabColor(e.Element as LayoutContent);
-			if (e.Element is ILayoutContainer container)
-			{
-				foreach (var content in container.Descendents().OfType<LayoutContent>().ToList())
-					ApplyTabColor(content);
-			}
-		}
-
-		private void ApplyTabColors()
-		{
-			if (_manager.Layout == null)
-				return;
-
-			foreach (var content in _manager.Layout.Descendents().OfType<LayoutContent>().ToList())
-				ApplyTabColor(content);
-		}
-
-		private static void ApplyTabColor(LayoutContent content)
-		{
-			if (content?.Content is ITabColored colored && !string.IsNullOrWhiteSpace(colored.TabColor))
-				content.TabColor = ToTabColorBrush(colored.TabColor);
-		}
-
-		private void OnDockablePropertyChanged(object sender, PropertyChangedEventArgs e)
-		{
-			if (!string.IsNullOrEmpty(e.PropertyName) && e.PropertyName != nameof(ITabColored.TabColor))
-				return;
-			if (!(sender is ITabColored colored) || _manager.Layout == null)
-				return;
-
-			var brush = ToTabColorBrush(colored.TabColor);
-			foreach (var content in _manager.Layout.Descendents().OfType<LayoutContent>().Where(c => c.Content == sender).ToList())
-				content.TabColor = brush;
 		}
 
 		private void OnDocumentCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)

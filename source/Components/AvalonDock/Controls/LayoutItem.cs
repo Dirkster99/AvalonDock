@@ -7,6 +7,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using AvalonDock.Commands;
+using AvalonDock.Converters;
 using AvalonDock.Layout;
 
 namespace AvalonDock.Controls
@@ -29,6 +30,7 @@ namespace AvalonDock.Controls
 		private ICommand _defaultNewHorizontalTabGroupCommand;
 		private ICommand _defaultMoveToNextTabGroupCommand;
 		private ICommand _defaultMoveToPreviousTabGroupCommand;
+		private Binding _defaultTabColorBinding;
 		private ContentPresenter _view = null;
 		private readonly ReentrantFlag _isSelectedReentrantFlag = new ReentrantFlag();
 		private readonly ReentrantFlag _isActiveReentrantFlag = new ReentrantFlag();
@@ -966,6 +968,9 @@ namespace AvalonDock.Controls
 				BindingOperations.ClearBinding(this, MoveToNextTabGroupCommandProperty);
 			if (MoveToPreviousTabGroupCommand == _defaultMoveToPreviousTabGroupCommand)
 				BindingOperations.ClearBinding(this, MoveToPreviousTabGroupCommandProperty);
+			if (_defaultTabColorBinding != null && BindingOperations.GetBinding(this, TabColorProperty) == _defaultTabColorBinding)
+				BindingOperations.ClearBinding(this, TabColorProperty);
+			_defaultTabColorBinding = null;
 		}
 
 		/// <summary>
@@ -1014,6 +1019,21 @@ namespace AvalonDock.Controls
 			// binding into a view model that has not been read yet.
 			if (LayoutElement.IsPinned) SetCurrentValue(IsPinnedProperty, true);
 			if (LayoutElement.IsPreview) SetCurrentValue(IsPreviewProperty, true);
+
+			// A model that carries its own tab color (AvalonDock.Mvvm) is bound by default, unless the
+			// LayoutItemContainerStyle or the host already gives the item one.
+			if (LayoutElement.Content is Core.ITabColored colored
+				&& DependencyPropertyHelper.GetValueSource(this, TabColorProperty).BaseValueSource == BaseValueSource.Default)
+			{
+				_defaultTabColorBinding = new Binding(nameof(Core.ITabColored.TabColor))
+				{
+					Source = colored,
+					Mode = BindingMode.OneWay,
+					Converter = new TabColorTextToBrushConverter(),
+				};
+				SetBinding(TabColorProperty, _defaultTabColorBinding);
+			}
+
 			if (LayoutElement.TabColor != null) SetCurrentValue(TabColorProperty, LayoutElement.TabColor);
 		}
 
