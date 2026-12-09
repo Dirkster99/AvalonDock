@@ -19,18 +19,35 @@ namespace AvalonDockTest
 {
 	/// <summary>
 	/// <see cref="AvalonDock.DockingManager.ShowPinButtonOnUnpinnedDocumentTabs"/>: the pin button a
-	/// theme's document tab shows on a tab that is not pinned.
+	/// theme's document tab shows on a tab that is not pinned. Every theme's document tab template has it.
 	/// </summary>
 	[TestFixture]
 	[Apartment(ApartmentState.STA)]
 	public class PinButtonOnUnpinnedTabsTests : AutomationTestBase
 	{
 		private const string PinButtonName = "DocumentPinButton";
+		private const string KeepOpenButtonName = "DocumentKeepOpenButton";
 
-		[Test]
-		public void ByDefault_OnlyAPinnedTabShowsThePinButton()
+		/// <summary>One theme per document tab template; <c>null</c> is the default theme.</summary>
+		private static readonly Dictionary<string, Func<Theme>> ThemeFactories = new Dictionary<string, Func<Theme>>
 		{
-			var window = CreateWindow(out var selected, out var other);
+			["Generic"] = () => null,
+			["Aero"] = () => new AeroTheme(),
+			["Arc"] = () => new ArcLightTheme(),
+			["Expression"] = () => new ExpressionDarkTheme(),
+			["Metro"] = () => new MetroTheme(),
+			["VS2010"] = () => new VS2010Theme(),
+			["VS2013"] = () => new Vs2013LightTheme(),
+			["VS2015"] = () => new VS2015LightTheme(),
+			["VS2022"] = () => new VS2022LightTheme(),
+		};
+
+		private static IEnumerable<string> ThemeNames => ThemeFactories.Keys;
+
+		[TestCaseSource(nameof(ThemeNames))]
+		public void ByDefault_OnlyAPinnedTabShowsThePinButton(string theme)
+		{
+			var window = CreateWindow(out var selected, out var other, ThemeFactories[theme]());
 			try
 			{
 				other.IsPinned = true;
@@ -45,10 +62,10 @@ namespace AvalonDockTest
 			}
 		}
 
-		[Test]
-		public void WithTheSetting_AnUnpinnedTabShowsThePinButtonWhileSelected_And_KeepsRoomForItOtherwise()
+		[TestCaseSource(nameof(ThemeNames))]
+		public void WithTheSetting_AnUnpinnedTabShowsThePinButtonWhileSelected_And_KeepsRoomForItOtherwise(string theme)
 		{
-			var window = CreateWindow(out var selected, out var other);
+			var window = CreateWindow(out var selected, out var other, ThemeFactories[theme]());
 			try
 			{
 				window.dockingManager.ShowPinButtonOnUnpinnedDocumentTabs = true;
@@ -67,10 +84,10 @@ namespace AvalonDockTest
 			}
 		}
 
-		[Test]
-		public void WithTheSetting_ThePinButtonPinsTheTab_And_ThenUnpinsIt()
+		[TestCaseSource(nameof(ThemeNames))]
+		public void WithTheSetting_ThePinButtonPinsTheTab_And_ThenUnpinsIt(string theme)
 		{
-			var window = CreateWindow(out var selected, out _);
+			var window = CreateWindow(out var selected, out _, ThemeFactories[theme]());
 			try
 			{
 				window.dockingManager.ShowPinButtonOnUnpinnedDocumentTabs = true;
@@ -94,10 +111,10 @@ namespace AvalonDockTest
 			}
 		}
 
-		[Test]
-		public void WithTheSetting_ThePreviewTabShowsNoPinButton_UntilItIsKeptOpen()
+		[TestCaseSource(nameof(ThemeNames))]
+		public void WithTheSetting_ThePreviewTabShowsNoPinButton_UntilItIsKeptOpen(string theme)
 		{
-			var window = CreateWindow(out var selected, out _);
+			var window = CreateWindow(out var selected, out _, ThemeFactories[theme]());
 			try
 			{
 				window.dockingManager.ShowPinButtonOnUnpinnedDocumentTabs = true;
@@ -106,11 +123,14 @@ namespace AvalonDockTest
 
 				// The preview tab has the keep-open button in that place.
 				Assert.That(PinButton(window, selected).Visibility, Is.EqualTo(Visibility.Collapsed));
+				Assert.That(TemplatePart(window, selected, KeepOpenButtonName).Visibility, Is.EqualTo(Visibility.Visible));
+				Assert.That(Tab(window, selected).FontStyle, Is.EqualTo(FontStyles.Italic));
 
 				selected.IsPreview = false;
 				Refresh(window);
 
 				Assert.That(PinButton(window, selected).Visibility, Is.EqualTo(Visibility.Visible));
+				Assert.That(TemplatePart(window, selected, KeepOpenButtonName).Visibility, Is.EqualTo(Visibility.Collapsed));
 			}
 			finally
 			{
@@ -118,19 +138,21 @@ namespace AvalonDockTest
 			}
 		}
 
-		[Test]
-		public void AThemeWithoutAPinButton_IgnoresTheSetting()
+		[TestCaseSource(nameof(ThemeNames))]
+		public void ThePinAndKeepOpenButtons_BindWithoutErrors(string theme)
 		{
 			var errors = new BindingErrors();
-			var window = CreateWindow(out var selected, out var other, new VS2022LightTheme());
+			var window = CreateWindow(out var selected, out var other, ThemeFactories[theme]());
 			try
 			{
 				window.dockingManager.ShowPinButtonOnUnpinnedDocumentTabs = true;
+				other.IsPinned = true;
+				selected.IsPreview = true;
 				Refresh(window);
 
-				Assert.That(Tab(window, selected).Template.FindName(PinButtonName, Tab(window, selected)), Is.Null);
-				Assert.That(Tab(window, other).Template.FindName(PinButtonName, Tab(window, other)), Is.Null);
-				Assert.That(errors.Messages.Where(message => message.Contains(nameof(AvalonDock.DockingManager.ShowPinButtonOnUnpinnedDocumentTabs))), Is.Empty);
+				Assert.That(PinButton(window, other).Command, Is.Not.Null);
+				Assert.That(TemplatePart(window, selected, KeepOpenButtonName).Command, Is.Not.Null);
+				Assert.That(errors.Messages.Where(message => message.Contains("Pin") || message.Contains("Preview") || message.Contains("KeepOpen")), Is.Empty);
 			}
 			finally
 			{
@@ -162,11 +184,14 @@ namespace AvalonDockTest
 		private static LayoutDocumentTabItem Tab(InheritedPropertyTestWindow window, LayoutDocument document) =>
 			Descendants(window.dockingManager).OfType<LayoutDocumentTabItem>().Single(tab => ReferenceEquals(tab.Model, document));
 
-		private static Button PinButton(InheritedPropertyTestWindow window, LayoutDocument document)
+		private static Button PinButton(InheritedPropertyTestWindow window, LayoutDocument document) =>
+			TemplatePart(window, document, PinButtonName);
+
+		private static Button TemplatePart(InheritedPropertyTestWindow window, LayoutDocument document, string name)
 		{
 			var tab = Tab(window, document);
-			var button = tab.Template.FindName(PinButtonName, tab) as Button;
-			Assert.That(button, Is.Not.Null, "The default theme's document tab has a pin button.");
+			var button = tab.Template.FindName(name, tab) as Button;
+			Assert.That(button, Is.Not.Null, $"The theme's document tab has a {name}.");
 			return button;
 		}
 

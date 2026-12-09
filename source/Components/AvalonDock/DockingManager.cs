@@ -1871,7 +1871,7 @@ namespace AvalonDock
 		/// Gets or sets a value indicating whether a document tab that is not pinned shows a pin button while it is selected or the pointer is over it.
 		/// </summary>
 		/// <remarks>
-		/// The default is <see langword="false"/>: only a pinned tab shows its pin button. A theme whose tab has no pin button ignores the value.
+		/// The default is <see langword="false"/>: only a pinned tab shows its pin button. Every built-in theme's document tab has the pin button; a custom tab template without one ignores the value.
 		/// </remarks>
 		[Bindable(true)]
 		[Description("Gets or sets whether an unpinned document tab shows a pin button while it is selected or the pointer is over it.")]
