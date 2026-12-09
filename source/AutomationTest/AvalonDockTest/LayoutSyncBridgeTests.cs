@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Media;
 using AvalonDock;
 using AvalonDock.Core;
 using AvalonDock.Layout;
@@ -93,6 +94,75 @@ public class LayoutSyncBridgeTests : AutomationTestBase
 			Assert.That(sideAtRuntime, Is.EqualTo(AnchorSide.Right), "an anchorable added later has to go to its side as well");
 		});
 	}
+
+	/// <summary>
+	/// The tab color of a document view model reaches the tab of its document: when the layout is
+	/// bound, when the document is opened later, and when the view model changes it.
+	/// </summary>
+	[Test]
+	public void DocumentTabColor_FollowsTheViewModel()
+	{
+		Color? atBinding = null;
+		Color? openedLater = null;
+		Color? changed = null;
+		Color? itemColor = null;
+		Brush? cleared = Brushes.Red;
+		Brush? invalid = Brushes.Red;
+
+		var failure = RunOnStaThread(() =>
+		{
+			var manager = new DockingManager();
+			var host = HostInWindow(manager);
+			try
+			{
+				var service = new DockLayoutService(Array.Empty<IToolbox>());
+				var first = new Document { Id = "first", Title = "first", TabColor = "SteelBlue" };
+				service.OpenDocument(first);
+				manager.DockLayout = service.Layout;
+				Pump();
+				atBinding = ColorOf(manager, first);
+
+				var second = new Document { Id = "second", Title = "second", TabColor = "#FF102030" };
+				service.OpenDocument(second);
+				Pump();
+				openedLater = ColorOf(manager, second);
+
+				first.TabColor = "#FFFF8000";
+				Pump();
+				changed = ColorOf(manager, first);
+				itemColor = (manager.GetLayoutItemFromModel(DocumentOf(manager, first)).TabColor as SolidColorBrush)?.Color;
+
+				first.TabColor = null;
+				Pump();
+				cleared = DocumentOf(manager, first).TabColor;
+
+				second.TabColor = "not a color";
+				Pump();
+				invalid = DocumentOf(manager, second).TabColor;
+			}
+			finally
+			{
+				host.Close();
+			}
+		});
+
+		Assert.That(failure, Is.Null, failure?.ToString());
+		Assert.Multiple(() =>
+		{
+			Assert.That(atBinding, Is.EqualTo(Colors.SteelBlue), "a document present at binding");
+			Assert.That(openedLater, Is.EqualTo(Color.FromRgb(0x10, 0x20, 0x30)), "a document opened later");
+			Assert.That(changed, Is.EqualTo(Color.FromRgb(0xFF, 0x80, 0x00)), "a change of the view model");
+			Assert.That(itemColor, Is.EqualTo(Color.FromRgb(0xFF, 0x80, 0x00)), "the layout item follows the content");
+			Assert.That(cleared, Is.Null, "null clears the color");
+			Assert.That(invalid, Is.Null, "text that is not a color leaves the tab unmarked");
+		});
+	}
+
+	private static LayoutDocument DocumentOf(DockingManager manager, object content)
+		=> manager.Layout.Descendents().OfType<LayoutDocument>().Single(d => d.Content == content);
+
+	private static Color? ColorOf(DockingManager manager, object content)
+		=> (DocumentOf(manager, content).TabColor as SolidColorBrush)?.Color;
 
 	/// <summary>Where the anchorable showing the content ended up: its auto hide side or the side of its docked pane.</summary>
 	/// <param name="manager">The manager.</param>
