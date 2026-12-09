@@ -154,15 +154,32 @@ namespace AvalonDock.Controls
 			return new Size(Math.Min(desideredSize.Width, availableSize.Width), desideredSize.Height);
 		}
 
+		// The widths a tab had before the panel limited it, kept so that they come back with the limits gone.
+		private static readonly DependencyProperty OwnWidthLimitsProperty = DependencyProperty.RegisterAttached("OwnWidthLimits", typeof(Size?), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null));
+
 		// The limits are given to the tabs themselves, so that every layout below measures and arranges
-		// tabs that already have them. A list on a side makes every tab as wide as the list instead.
+		// tabs that already have them. Without limits, and in a list on a side, where every tab is as wide
+		// as the list, a tab keeps the widths its style or its host gave it.
 		private void ApplyTabWidthLimits()
 		{
-			var min = IsTabList ? 0.0 : MinTabWidth;
-			var max = IsTabList ? double.PositiveInfinity : Math.Max(MaxTabWidth, min);
+			var min = MinTabWidth;
+			var max = Math.Max(MaxTabWidth, min);
+			var limited = !IsTabList && (min > 0.0 || !double.IsPositiveInfinity(max));
 			foreach (UIElement child in Children)
 			{
 				if (!(child is FrameworkElement tab)) continue;
+				var own = (Size?)tab.GetValue(OwnWidthLimitsProperty);
+				if (!limited)
+				{
+					if (own == null) continue;
+					tab.SetCurrentValue(MinWidthProperty, own.Value.Width);
+					tab.SetCurrentValue(MaxWidthProperty, own.Value.Height);
+					tab.ClearValue(OwnWidthLimitsProperty);
+					continue;
+				}
+
+				if (own == null) tab.SetValue(OwnWidthLimitsProperty, (Size?)new Size(tab.MinWidth, tab.MaxWidth));
 				if (tab.MinWidth != min) tab.SetCurrentValue(MinWidthProperty, min);
 				if (tab.MaxWidth != max) tab.SetCurrentValue(MaxWidthProperty, max);
 			}

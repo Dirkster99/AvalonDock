@@ -102,6 +102,26 @@ namespace AvalonDockTest
 		}
 
 		[Test]
+		public void WithoutLimits_ATabKeepsItsOwnWidths()
+		{
+			var panel = CreatePanel(2);
+			var tab = panel.Children.OfType<TabItem>().First();
+			tab.MinWidth = 150.0;
+			tab.MaxWidth = 170.0;
+
+			Assert.That(Widths(panel).First(), Is.EqualTo(150.0));
+			Assert.That(tab.MaxWidth, Is.EqualTo(170.0));
+
+			// A limit replaces them, and they come back when it is gone.
+			panel.MaxTabWidth = 60.0;
+			Assert.That(Widths(panel).First(), Is.EqualTo(60.0));
+
+			panel.ClearValue(DocumentPaneTabPanel.MaxTabWidthProperty);
+			Assert.That(Widths(panel).First(), Is.EqualTo(150.0));
+			Assert.That(tab.MaxWidth, Is.EqualTo(170.0));
+		}
+
+		[Test]
 		public void TabsListedOnASide_AreNotLimited()
 		{
 			var panel = CreatePanel(2);
