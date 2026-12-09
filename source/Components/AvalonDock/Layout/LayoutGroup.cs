@@ -99,13 +99,15 @@ namespace AvalonDock.Layout
 		{
 		}
 
+		/// <inheritdoc/>
+		internal override bool IsAnnouncingChildren => _childrenNotifications > 0;
+
 		/// <summary>
-		/// Runs an action that may change <see cref="Children"/>: at once, or, while a change of the
-		/// collection is still being announced, when that announcement has ended. The collection refuses
-		/// a change made by one of the listeners it is announcing a change to.
+		/// Keeps an action until the change of <see cref="Children"/> has been announced. The collection
+		/// refuses a change made by one of the listeners it is announcing a change to.
 		/// </summary>
 		/// <param name="action">The action to run.</param>
-		internal override void RunWhenChildrenCanChange(Action action)
+		internal override void RunAfterChildrenAnnouncement(Action action)
 		{
 			if (_childrenNotifications == 0)
 			{
@@ -301,8 +303,10 @@ namespace AvalonDock.Layout
 
 				// A replacement follows the rules of an insertion: the group may want the new child
 				// elsewhere, and hears about it once it is in place.
-				var coerced = _owner.CoerceChildIndex(index, item);
-				if (coerced != index) _owner.MoveChild(index, coerced);
+				// A listener may have moved the new child already, or taken it out again.
+				index = IndexOf(item);
+				if (index < 0) return;
+				Move(index, index);
 				_owner.OnChildInserted(item);
 			}
 

@@ -130,9 +130,10 @@ namespace AvalonDock.Layout
 		{
 			var index = Children.IndexOf(child);
 
-			// The far end of the child's own side, which CoerceChildIndex stops at the boundary. Coerced
-			// here because MoveChild does nothing when it is asked for the index the child is at.
-			if (index >= 0) MoveChild(index, CoerceChildIndex(child.IsPinned ? Children.Count - 1 : 0, child));
+			// The far end of the child's own side, which CoerceChildIndex stops at the boundary. Moved
+			// through the collection: the pane finds its selected child again when the move is announced,
+			// and MoveChild would shift the selected index a second time.
+			if (index >= 0) Children.Move(index, child.IsPinned ? Children.Count - 1 : 0);
 
 			// Raised even when the child stays where it is: the tab panel shows the pinned tabs apart.
 			RaisePropertyChanged(nameof(PinnedChildrenCount));
@@ -156,7 +157,7 @@ namespace AvalonDock.Layout
 		internal void MoveToEnd(LayoutContent child)
 		{
 			var index = Children.IndexOf(child);
-			if (index >= 0) MoveChild(index, Children.Count - 1);
+			if (index >= 0) Children.Move(index, Children.Count - 1);
 		}
 
 		/// <inheritdoc/>
@@ -225,6 +226,9 @@ namespace AvalonDock.Layout
 			RaisePropertyChanged(nameof(IsDirectlyHostedInFloatingWindow));
 			base.OnChildrenCollectionChanged();
 			RaisePropertyChanged(nameof(ChildrenSorted));
+
+			// The preview may have come or gone with the change.
+			RaisePropertyChanged(nameof(PreviewChild));
 		}
 
 		/// <summary>

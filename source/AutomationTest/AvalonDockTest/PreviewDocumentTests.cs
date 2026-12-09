@@ -297,6 +297,91 @@ namespace AvalonDockTest
 		}
 
 		[Test]
+		public void AnAnchorableAddedAsThePreview_ReplacesTheCurrentPreview()
+		{
+			var pane = CreatePane(out var a, out _, out _, out _);
+			var root = CreateRoot(pane);
+			a.IsPreview = true;
+			var anchorablePane = new LayoutAnchorablePane();
+			root.RootPanel.Children.Add(anchorablePane);
+			var tool = new LayoutAnchorable { Title = "T", IsPreview = true };
+
+			anchorablePane.Children.Add(tool);
+
+			Assert.That(root.Descendents().OfType<LayoutContent>().Where(content => content.IsPreview), Is.EqualTo(new LayoutContent[] { tool }));
+			Assert.That(Order(pane), Is.EqualTo("BCD"));
+		}
+
+		[Test]
+		public void Preview_And_Pin_OfAnotherTab_KeepTheSelectedOne()
+		{
+			var pane = CreatePane(out var a, out var b, out _, out var d);
+			pane.SelectedContentIndex = 1;
+
+			a.IsPreview = true;
+
+			Assert.That(Order(pane), Is.EqualTo("BCDA"));
+			Assert.That(pane.SelectedContent, Is.SameAs(b), "B took the index the preview left.");
+			Assert.That(pane.Children.Where(child => child.IsSelected), Is.EqualTo(new[] { b }));
+
+			d.IsPinned = true;
+
+			Assert.That(Order(pane), Is.EqualTo("DBCA"));
+			Assert.That(pane.SelectedContent, Is.SameAs(b));
+			Assert.That(pane.Children.Where(child => child.IsSelected), Is.EqualTo(new[] { b }));
+		}
+
+		[Test]
+		public void Pane_AnnouncesItsPreviewChild_WhenAPreviewIsAdded()
+		{
+			var pane = CreatePane(out _, out _, out _, out _);
+			CreateRoot(pane);
+			var announced = 0;
+			pane.PropertyChanged += (sender, e) =>
+			{
+				if (e.PropertyName == nameof(LayoutDocumentPane.PreviewChild)) announced++;
+			};
+
+			pane.Children.Add(new LayoutDocument { Title = "P", IsPreview = true });
+
+			Assert.That(announced, Is.GreaterThan(0), "A listener that read no preview before now hears of this one.");
+		}
+
+		[Test]
+		public void SettingAChildByIndex_ToAPreviewTheItemStyleMarks_KeepsTheOrderOfTheOthers()
+		{
+			var pane = CreatePane(out _, out _, out _, out var d);
+			var manager = new DockingManager { Layout = CreateRoot(pane), LayoutItemContainerStyleSelector = new PreviewStyleSelector() };
+			d.IsPreview = true;
+
+			pane.Children[0] = new LayoutDocument { Title = "P", Content = PreviewStyleSelector.PreviewContent };
+
+			Assert.That(Order(pane), Is.EqualTo("BCP"), "The style moved the new preview before the replacement was through.");
+			Assert.That(manager.Layout.Descendents().OfType<LayoutContent>().Count(content => content.IsPreview), Is.EqualTo(1));
+		}
+
+		[Test]
+		public void APaneThatJoinsWithAPreviewTheItemStyleMarks_ReplacesAPreviewThatIsAloneInItsPane()
+		{
+			var first = new LayoutDocumentPane();
+			var a = new LayoutDocument { Title = "A" };
+			first.Children.Add(a);
+			var root = CreateRoot(first);
+			var manager = new DockingManager { Layout = root, LayoutItemContainerStyleSelector = new PreviewStyleSelector() };
+			a.IsPreview = true;
+			var second = new LayoutDocumentPane();
+			var preview = new LayoutDocument { Title = "P", Content = PreviewStyleSelector.PreviewContent };
+			second.Children.Add(preview);
+
+			// Closing A empties its pane, which the panel then drops: not while the panel announces the new pane.
+			root.RootPanel.Children.CollectionChanged += (sender, e) => { };
+			Assert.That(() => root.RootPanel.Children.Add(second), Throws.Nothing);
+
+			Assert.That(manager.Layout.Descendents().OfType<LayoutContent>().Where(content => content.IsPreview), Is.EqualTo(new LayoutContent[] { preview }));
+			Assert.That(first.Children, Does.Not.Contain(a), "The previous preview was closed.");
+		}
+
+		[Test]
 		public void APreviewSetByTheItemStyleWhileItIsAdded_ReplacesTheCurrentPreview()
 		{
 			var pane = CreatePane(out var a, out _, out _, out _);
