@@ -244,6 +244,59 @@ namespace AvalonDockTest
 		}
 
 		[Test]
+		public void SettingAChildByIndex_FollowsTheRulesOfAnInsertion()
+		{
+			var pane = CreatePane(out _, out _, out _, out var d);
+			CreateRoot(pane);
+			d.IsPreview = true;
+
+			pane.Children[0] = new LayoutDocument { Title = "P", IsPreview = true };
+
+			Assert.That(Order(pane), Is.EqualTo("BCP"), "The new preview went to the end and replaced the current one.");
+
+			pane.ReplaceChildAt(1, new LayoutDocument { Title = "Q", IsPinned = true });
+
+			Assert.That(Order(pane), Is.EqualTo("QBP"), "A pinned child goes in front.");
+		}
+
+		[Test]
+		public void PanesThatJoinALayoutWithAPreviewEach_LeaveOnePreview()
+		{
+			var first = CreatePane(out var a, out _, out _, out _);
+			a.IsPreview = true;
+			var second = new LayoutDocumentPane();
+			var x = new LayoutDocument { Title = "X", IsPreview = true };
+			second.Children.Add(new LayoutDocument { Title = "W" });
+			second.Children.Add(x);
+			var panel = new LayoutPanel();
+			panel.Children.Add(first);
+			panel.Children.Add(second);
+
+			var root = new LayoutRoot { RootPanel = panel };
+
+			Assert.That(root.Descendents().OfType<LayoutContent>().Where(content => content.IsPreview), Is.EqualTo(new[] { x }));
+			Assert.That(Order(first), Is.EqualTo("BCD"), "The preview that was replaced is closed.");
+		}
+
+		[Test]
+		public void APaneThatJoinsALayoutWithAPreview_ReplacesTheCurrentPreview()
+		{
+			var first = CreatePane(out var a, out _, out _, out _);
+			var root = CreateRoot(first);
+			a.IsPreview = true;
+			var second = new LayoutDocumentPane();
+			var x = new LayoutDocument { Title = "X", IsPreview = true };
+			second.Children.Add(x);
+
+			// As for a shown panel: a collection with several listeners refuses a change made while it announces one.
+			root.RootPanel.Children.CollectionChanged += (sender, e) => { };
+			Assert.That(() => root.RootPanel.Children.Add(second), Throws.Nothing);
+
+			Assert.That(root.Descendents().OfType<LayoutContent>().Where(content => content.IsPreview), Is.EqualTo(new[] { x }));
+			Assert.That(Order(first), Is.EqualTo("BCD"));
+		}
+
+		[Test]
 		public void APreviewSetByTheItemStyleWhileItIsAdded_ReplacesTheCurrentPreview()
 		{
 			var pane = CreatePane(out var a, out _, out _, out _);

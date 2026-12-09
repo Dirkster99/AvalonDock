@@ -105,7 +105,7 @@ namespace AvalonDock.Layout
 		/// a change made by one of the listeners it is announcing a change to.
 		/// </summary>
 		/// <param name="action">The action to run.</param>
-		internal void RunWhenChildrenCanChange(Action action)
+		internal override void RunWhenChildrenCanChange(Action action)
 		{
 			if (_childrenNotifications == 0)
 			{
@@ -291,6 +291,18 @@ namespace AvalonDock.Layout
 			protected override void InsertItem(int index, T item)
 			{
 				base.InsertItem(_owner.CoerceChildIndex(index, item), item);
+				_owner.OnChildInserted(item);
+			}
+
+			/// <inheritdoc/>
+			protected override void SetItem(int index, T item)
+			{
+				base.SetItem(index, item);
+
+				// A replacement follows the rules of an insertion: the group may want the new child
+				// elsewhere, and hears about it once it is in place.
+				var coerced = _owner.CoerceChildIndex(index, item);
+				if (coerced != index) _owner.MoveChild(index, coerced);
 				_owner.OnChildInserted(item);
 			}
 

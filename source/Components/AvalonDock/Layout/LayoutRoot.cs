@@ -566,7 +566,27 @@ namespace AvalonDock.Layout
 		/// Executes the on layout element added operation.
 		/// </summary>
 		/// <param name="element">The layout element.</param>
-		internal void OnLayoutElementAdded(LayoutElement element) => ElementAdded?.Invoke(this, new LayoutElementEventArgs(element));
+		internal void OnLayoutElementAdded(LayoutElement element)
+		{
+			ElementAdded?.Invoke(this, new LayoutElementEventArgs(element));
+
+			// A content that joins on its own is handled by its pane. A pane or a panel can bring a
+			// preview along that was marked before the layout could be asked for the current one.
+			if (!(element is ILayoutContainer)) return;
+			if (element.Parent is LayoutGroupBase parentGroup) parentGroup.RunWhenChildrenCanChange(() => KeepOnePreview(element));
+			else KeepOnePreview(element);
+		}
+
+		/// <summary>
+		/// Leaves the layout with one preview after an element joined it with contents of its own: the
+		/// last preview the element brought replaces the others.
+		/// </summary>
+		private void KeepOnePreview(LayoutElement added)
+		{
+			if (!ReferenceEquals(added.Root, this)) return;
+			var broughtAlong = added.Descendents().OfType<LayoutContent>().LastOrDefault(content => content.IsPreview);
+			broughtAlong?.ReplaceOtherPreviews();
+		}
 
 		/// <summary>
 		/// Executes the on layout element removed operation.

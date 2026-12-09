@@ -137,7 +137,8 @@ preview replaces it instead of adding another tab. Mark the content when you add
 documentPane.Children.Add(new LayoutDocument { Title = "File.cs", Content = view, IsPreview = true });
 ```
 
-- A layout has one preview at most. The content that becomes the preview, or is added as one,
+- A layout has one preview at most. The content that becomes the preview, or is added as one
+  (alone, or in a pane that joins the layout),
   takes the place of the current one, which is closed as the user would close it: with the
   `CloseCommand` of its layout item, so a command of your own runs. A preview that stays open
   (`CanClose` is off, or closing was cancelled) becomes an ordinary tab.

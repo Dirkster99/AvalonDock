@@ -24,6 +24,13 @@ namespace AvalonDock.Layout
 		public event EventHandler<ChildrenTreeChangedEventArgs> ChildrenTreeChanged;
 
 		/// <summary>
+		/// Runs an action that may change the children of this group: at once, or, while a change of
+		/// the children is still being announced, when that announcement has ended.
+		/// </summary>
+		/// <param name="action">The action to run.</param>
+		internal virtual void RunWhenChildrenCanChange(Action action) => action();
+
+		/// <summary>
 		/// Raises the children tree changed.
 		/// </summary>
 		internal void RaiseChildrenTreeChanged()
