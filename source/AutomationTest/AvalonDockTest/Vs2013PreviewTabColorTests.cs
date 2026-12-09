@@ -5,7 +5,9 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Threading;
+using AvalonDock.Controls;
 using AvalonDock.Layout;
 using AvalonDock.Themes;
 using AvalonDock.Themes.VS2013.Themes;
@@ -89,6 +91,36 @@ namespace AvalonDockTest
 				Assert.That(TabBackground(window, document), Is.EqualTo(Color(theme, document.IsActive
 					? ResourceKeys.DocumentWellTabSelectedActiveBackground
 					: ResourceKeys.DocumentWellTabSelectedInactiveBackground)));
+			}
+			finally
+			{
+				window.Close();
+			}
+		}
+
+		[Test]
+		public void TheKeepOpenGlyph_IsAPartOfItsOwn_ThatFollowsTheCloseGlyphAtRest()
+		{
+			var theme = new Vs2013DarkTheme();
+			var taskResult = WindowHelpers.CreateInvisibleWindowAsync<InheritedPropertyTestWindow>(created => created.dockingManager.Theme = theme);
+			taskResult.Wait();
+			var window = taskResult.Result;
+			try
+			{
+				var document = window.Document1;
+				document.IsSelected = true;
+				document.IsPreview = true;
+				DoEvents();
+
+				// The hover and press triggers of the keep-open button set the fill of its own glyph, so
+				// they leave the close glyph alone; without them it shows the color of the close glyph.
+				var tab = Descendants(window.dockingManager).OfType<LayoutDocumentTabItem>().Single(item => ReferenceEquals(item.Model, document));
+				var keepOpen = tab.Template.FindName("PART_ImgKeepOpen", tab) as Path;
+				var close = tab.Template.FindName("PART_ImgPinClose", tab) as Path;
+				Assert.That(keepOpen, Is.Not.Null);
+				Assert.That(close, Is.Not.Null);
+				Assert.That(keepOpen, Is.Not.SameAs(close));
+				Assert.That(((SolidColorBrush)keepOpen.Fill).Color, Is.EqualTo(((SolidColorBrush)close.Fill).Color));
 			}
 			finally
 			{

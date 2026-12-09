@@ -1587,7 +1587,9 @@
 									Style="{StaticResource AvalonDockThemeVs2013ButtonStyle}"
 									ToolTip="{x:Static avalonDockProperties:Resources.Document_KeepTabOpen}"
 									Visibility="Collapsed">
+									<!--  The glyph follows the close glyph, except while this button is hovered or pressed: those triggers set its own fill  -->
 									<Path
+										x:Name="PART_ImgKeepOpen"
 										Width="10"
 										Height="8"
 										Margin="1,0,0,1"
@@ -1877,7 +1879,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
 						</MultiDataTrigger>
 
 						<!--  Document Well : Preview Tab : Button / Selected, last focused, close button pressed  -->
@@ -1901,7 +1903,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
 						</MultiDataTrigger>
 
 						<!--  Document Well : Preview Tab : Button / Selected, active  -->
@@ -1934,7 +1936,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredGlyph}}" />
 						</MultiDataTrigger>
 
 						<!--  Document Well : Preview Tab : Button / Selected, active, close button pressed  -->
@@ -1958,7 +1960,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedGlyph}}" />
 						</MultiDataTrigger>
 
 						<!--  Document Well : Preview Tab : Button / Unselected, tab hovered  -->
@@ -1997,7 +1999,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredGlyph}}" />
 						</MultiDataTrigger>
 
 						<!--  Document Well : Preview Tab : Button / Unselected, tab hovered, close button pressed  -->
@@ -2025,7 +2027,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedGlyph}}" />
 						</MultiDataTrigger>
 
 						<!--  Document Well : Preview Tab : Button / Selected, inactive  -->
@@ -2061,7 +2063,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
 						</MultiDataTrigger>
 
 						<!--  Document Well : Preview Tab : Button / Selected, inactive, close button pressed  -->
@@ -2087,7 +2089,7 @@
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBackground}}" />
 							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBorder}}" />
-							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
+							<Setter TargetName="PART_ImgKeepOpen" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
 						</MultiDataTrigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
