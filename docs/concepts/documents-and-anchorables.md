@@ -125,6 +125,8 @@ By default only a pinned tab shows a pin button, which unpins it. Set
 - The button belongs to the tab template of the built-in default theme and of the VS2013 theme.
   The other themes have no pin button on their tabs and ignore the setting; their context menu
   still offers **Pin Tab**.
+- The [preview tab](#preview-tab) shows no pin button: it has its keep-open button there. Its
+  context menu still offers **Pin Tab**, which keeps it open and pins it.
 
 The setting is a display preference of the `DockingManager` and is not stored in the layout file.
 
