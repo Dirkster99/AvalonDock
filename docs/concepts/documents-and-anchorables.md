@@ -85,8 +85,7 @@ document.IsPinned = false;  // becomes the first of the other tabs
 - **Close All But Pinned** (`LayoutItem.CloseAllButPinnedCommand`) closes every other document;
   **Close All** and **Close All But This** still close pinned documents too.
 - `IsPinned` is stored in the layout file, so pinned tabs are restored pinned.
-- The built-in default and the VS2013 theme show a pin button on a pinned tab; every theme offers
-  the context menu entries.
+- Every built-in theme shows a pin button on a pinned tab and offers the context menu entries.
 
 A pane without pinned tabs behaves exactly as before.
 
@@ -122,9 +121,8 @@ By default only a pinned tab shows a pin button, which unpins it. Set
   glyph is turned on its side and the tooltip reads **Pin Tab**.
 - Every unpinned tab keeps room for the button, so a tab does not change width when the button
   appears.
-- The button belongs to the tab template of the built-in default theme and of the VS2013 theme.
-  The other themes have no pin button on their tabs and ignore the setting; their context menu
-  still offers **Pin Tab**.
+- The button belongs to the document tab template of every built-in theme. A custom tab template
+  without a `DocumentPinButton` ignores the setting; the context menu still offers **Pin Tab**.
 - The [preview tab](#preview-tab) shows no pin button: it has its keep-open button there. Its
   context menu still offers **Pin Tab**, which keeps it open and pins it.
 
@@ -150,8 +148,8 @@ documentPane.Children.Add(new LayoutDocument { Title = "File.cs", Content = view
   (`LayoutItem.KeepOpenCommand`) from the context menu. Pinning the tab keeps it open too: a
   content is never pinned and the preview at once.
 - `IsPreview` is not stored in the layout file, so a restored layout has no preview.
-- The built-in default and the VS2013 theme show a keep-open button and an italic title on the
-  preview tab; every theme offers the context menu entry.
+- Every built-in theme shows a keep-open button and an italic title on the preview tab and offers
+  the context menu entry.
 
 ### Events
 

@@ -1455,8 +1455,9 @@
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="*" />
 									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="Auto" />
 								</Grid.ColumnDefinitions>
-								<Border Grid.ColumnSpan="2" Background="Transparent" />
+								<Border Grid.ColumnSpan="3" Background="Transparent" />
 								<ContentPresenter
 									Margin="1,0"
 									VerticalAlignment="Center"
@@ -1464,10 +1465,54 @@
 									ContentTemplate="{Binding DocumentHeaderTemplate, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type avalonDock:DockingManager}, Mode=FindAncestor}}"
 									ContentTemplateSelector="{Binding DocumentHeaderTemplateSelector, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type avalonDock:DockingManager}, Mode=FindAncestor}}"
 									TextBlock.Foreground="{Binding Foreground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}" />
+								<!--  Shown on a pinned tab, where clicking it unpins the tab; on the other tabs only when the manager asks for it. The glyph follows the close glyph's state colours.  -->
+								<Button
+									x:Name="DocumentPinButton"
+									Grid.Column="1"
+									Width="15"
+									Height="15"
+									Margin="1,0,0,0"
+									HorizontalAlignment="Center"
+									VerticalAlignment="Center"
+									Command="{Binding Path=LayoutItem.TogglePinCommand, RelativeSource={RelativeSource TemplatedParent}}"
+									Style="{StaticResource AvalonDockThemeArcButtonStyle}"
+									ToolTip="{x:Static avalonDockProperties:Resources.Document_UnpinTab}"
+									Visibility="Collapsed">
+									<Path
+										x:Name="DocumentPinGlyph"
+										Width="9"
+										Height="9"
+										VerticalAlignment="Center"
+										Data="{DynamicResource PinAutoHide}"
+										Fill="{Binding Fill, ElementName=PART_ImgPinClose}"
+										RenderTransformOrigin="0.5,0.5"
+										Stretch="Uniform" />
+								</Button>
+								<!--  Shown on the preview tab only; clicking it keeps the tab open as an ordinary tab.  -->
+								<Button
+									x:Name="DocumentKeepOpenButton"
+									Grid.Column="1"
+									Width="15"
+									Height="15"
+									Margin="1,0,0,0"
+									HorizontalAlignment="Center"
+									VerticalAlignment="Center"
+									Command="{Binding Path=LayoutItem.KeepOpenCommand, RelativeSource={RelativeSource TemplatedParent}}"
+									Style="{StaticResource AvalonDockThemeArcButtonStyle}"
+									ToolTip="{x:Static avalonDockProperties:Resources.Document_KeepTabOpen}"
+									Visibility="Collapsed">
+									<Path
+										Width="9"
+										Height="8"
+										VerticalAlignment="Center"
+										Data="M0,4 L4,0 L4,3 L10,3 L10,5 L4,5 L4,8 Z"
+										Fill="{Binding Fill, ElementName=PART_ImgPinClose}"
+										Stretch="Uniform" />
+								</Button>
                                 <!--  Close button should be moved out to the container style  -->
 								<Button
 									x:Name="DocumentCloseButton"
-									Grid.Column="1"
+									Grid.Column="2"
 									Width="15"
                                     Height="15"
 									Margin="1,0,0,0"
@@ -1490,6 +1535,46 @@
                         </Border>
                     </avalonDockControls:DropDownControlArea>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Path=IsPinned}" Value="True">
+                            <Setter TargetName="DocumentPinButton" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <!--  An unpinned tab keeps room for the pin button and shows it under the pointer or while selected, when the manager asks for it; the preview tab has its keep-open button instead  -->
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=Root.Manager.ShowPinButtonOnUnpinnedDocumentTabs}" Value="True" />
+                                <Condition Binding="{Binding Path=IsPinned}" Value="False" />
+                                <Condition Binding="{Binding Path=IsPreview}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="DocumentPinButton" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="DocumentPinButton" Property="ToolTip" Value="{x:Static avalonDockProperties:Resources.Document_PinTab}" />
+                            <Setter TargetName="DocumentPinGlyph" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="90" />
+                                </Setter.Value>
+                            </Setter>
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=Root.Manager.ShowPinButtonOnUnpinnedDocumentTabs}" Value="True" />
+                                <Condition Binding="{Binding Path=IsPinned}" Value="False" />
+                                <Condition Binding="{Binding Path=IsPreview}" Value="False" />
+                                <Condition Binding="{Binding Path=IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="DocumentPinButton" Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=Root.Manager.ShowPinButtonOnUnpinnedDocumentTabs}" Value="True" />
+                                <Condition Binding="{Binding Path=IsPinned}" Value="False" />
+                                <Condition Binding="{Binding Path=IsPreview}" Value="False" />
+                                <Condition Binding="{Binding Path=IsSelected}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="DocumentPinButton" Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                        <DataTrigger Binding="{Binding Path=IsPreview}" Value="True">
+                            <Setter TargetName="DocumentKeepOpenButton" Property="Visibility" Value="Visible" />
+                            <Setter Property="FontStyle" Value="Italic" />
+                        </DataTrigger>
                         <!--  Close button visibility  -->
                         <DataTrigger Binding="{Binding Path=IsSelected}" Value="true">
                             <Setter TargetName="DocumentCloseButton" Property="Visibility" Value="Visible" />
