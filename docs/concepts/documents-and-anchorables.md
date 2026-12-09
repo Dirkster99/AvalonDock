@@ -108,6 +108,25 @@ It works in every theme, because the rows are laid out by `DocumentPaneTabPanel`
 custom pane template can set `DocumentPaneTabPanel.PinnedTabsInSeparateRow` on its panel to decide
 for itself instead of following the `DockingManager`.
 
+#### A Pin Button on Every Tab
+
+By default only a pinned tab shows a pin button, which unpins it. Set
+`DockingManager.ShowPinButtonOnUnpinnedDocumentTabs` to let the user pin a tab from its header too:
+
+```xml
+<DockingManager ShowPinButtonOnUnpinnedDocumentTabs="True" />
+```
+
+- An unpinned tab then shows the pin button while it is selected or the pointer is over it. The
+  glyph is turned on its side and the tooltip reads **Pin Tab**.
+- Every unpinned tab keeps room for the button, so a tab does not change width when the button
+  appears.
+- The button belongs to the tab template of the built-in default theme and of the VS2013 theme.
+  The other themes have no pin button on their tabs and ignore the setting; their context menu
+  still offers **Pin Tab**.
+
+The setting is a display preference of the `DockingManager` and is not stored in the layout file.
+
 ### Events
 
 | Event | Description |
