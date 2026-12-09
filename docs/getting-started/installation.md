@@ -114,6 +114,7 @@ AvalonDock is also built for [LibreWPF](https://www.nuget.org/packages/LibreWPF.
 dotnet add package Dirkster.AvalonDock.LibreWPF
 dotnet add package Dirkster.AvalonDock.Themes.VS.LibreWPF
 dotnet add package Dirkster.AvalonDock.Themes.VS2013.LibreWPF
+dotnet add package Dirkster.AvalonDock.Themes.Arc.LibreWPF
 ```
 
 `Dirkster.AvalonDock.Core` and `Dirkster.AvalonDock.Serializer.Xml` are shared with the classic packages. Use the `.LibreWPF` packages only in a project built with `LibreWPF.Sdk`, and don't mix them with the classic `Dirkster.AvalonDock` package in the same app. Background and test notes are in `docs/librewpf.md` in the repository.

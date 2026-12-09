@@ -19,8 +19,8 @@
 > **Current state in Dirkster99/AvalonDock (issue #609).** The LibreWPF line restores only from nuget.org
 > (`LibreWPF.Sdk` and `LibreWinForms.*` `0.1.0-preview.69`, `LeXtudio.DevFlow.*` `0.3.1`) with the .NET 10
 > SDK; there is no `NuGet.config` and no GitHub Packages feed. `release.yml` publishes
-> `Dirkster.AvalonDock.LibreWPF`, `Dirkster.AvalonDock.Themes.VS.LibreWPF` and
-> `Dirkster.AvalonDock.Themes.VS2013.LibreWPF` to nuget.org with the classic packages; `Core` and
+> `Dirkster.AvalonDock.LibreWPF`, `Dirkster.AvalonDock.Themes.VS.LibreWPF`,
+> `Dirkster.AvalonDock.Themes.VS2013.LibreWPF` and `Dirkster.AvalonDock.Themes.Arc.LibreWPF` to nuget.org with the classic packages; `Core` and
 > `Serializer.Xml` are the shared classic packages. Differences from the OpenAvalon builds this log was
 > written against: the nuget.org packages have no visual `WindowsFormsHost` (TestApp shows a placeholder
 > unless `DEVFLOW_HOST_WINFORMS=1`, and the hosted WinForms cases skip), no `LibreControlHosting` (the
@@ -909,7 +909,7 @@ source/
                           windows-x64 (dispatch: all legs by default)
   ci-librewpf-macos.yml   LibreWPF: the macOS DevFlow leg (calls ci-librewpf.yml), kept apart so a macOS
                           job no hosted runner picks up cannot fail the main run
-                          (release.yml also builds and packs the three *.LibreWPF packages)
+                          (release.yml also builds and packs the four *.LibreWPF packages)
 ```
 
 Package mapping (what OpenDevelop consumes, from `NuGet.config`):
@@ -920,6 +920,7 @@ Package mapping (what OpenDevelop consumes, from `NuGet.config`):
 | `Dirkster.AvalonDock.Serializer.Xml` | shared | `Components/AvalonDock.Serializer.Xml` |
 | `Dirkster.AvalonDock.LibreWPF` | LibreWPF | `Components/AvalonDock/AvalonDock.LibreWPF.csproj` |
 | `Dirkster.AvalonDock.Themes.VS.LibreWPF`, `...VS2013.LibreWPF` | LibreWPF | `...Themes.VS/...VS.LibreWPF.csproj`, `...Themes.VS2013/...VS2013.LibreWPF.csproj` |
+| `Dirkster.AvalonDock.Themes.Arc.LibreWPF` | LibreWPF | `...Themes.Arc/...Arc.LibreWPF.csproj` (published, not consumed by OpenDevelop) |
 | `Dirkster.AvalonDock`, `.Themes.*` (no suffix) | WPF | the original projects |
 
 ### 11.4 How the two lines share source (what was measured)
