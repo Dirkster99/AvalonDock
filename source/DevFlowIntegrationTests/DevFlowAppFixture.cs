@@ -280,7 +280,7 @@ public class DevFlowAppFixture : IAsyncLifetime
 
         if (_process != null && !_process.HasExited)
         {
-            try { _process.Kill(entireProcessTree: true); }
+            try { ProcessTree.Kill(_process); }
             catch { }
             await _process.WaitForExitAsync();
             _process.Dispose();
@@ -291,7 +291,7 @@ public class DevFlowAppFixture : IAsyncLifetime
 	{
 		if (_process != null && !_process.HasExited)
 		{
-			try { _process.Kill(entireProcessTree: true); }
+			try { ProcessTree.Kill(_process); }
 			catch { }
 			await _process.WaitForExitAsync();
 			_process.Dispose();

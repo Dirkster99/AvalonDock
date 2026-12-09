@@ -412,19 +412,35 @@ jobs:
           # requested and where surface creation stopped. The apps' console logs are uploaded as an
           # artifact, so a failure here is diagnosable without another run.
           PROGPU_BACKEND_DIAGNOSTICS: '1'
-        # The suite runs under its own watchdog, 5 minutes inside the step timeout. On macOS a hung suite
-        # left to the step timeout took the runner down with it ("lost communication with the server",
-        # 45 minutes, no log and no artifacts), so the hang could not be diagnosed. The watchdog records
-        # the processes (and, on macOS, their stacks), kills them hard, and fails the step, leaving the
-        # runner alive for the always() steps below to upload everything.
+        # On macOS and Linux the suite runs in a session (and process group) of its own. On the hosted macOS
+        # arm64 runners every step shares one process group with the runner, and .NET's
+        # Process.Kill(entireProcessTree: true) makes the kernel signal that whole group (SIGHUP, SIGCONT):
+        # the runner died and the job ended as "lost communication with the server" after ~45 minutes, with
+        # no log and no artifacts (actions/runner-images#14833, dotnet/runtime#131944). The fixture no longer
+        # kills that way (ProcessTree.cs); the separate session keeps anything else in the suite away from
+        # the runner too.
+        #
+        # The suite also runs under a watchdog, 5 minutes inside the step timeout: on expiry it records the
+        # processes (and, on macOS, their stacks) into TestResults/hang, SIGKILLs the suite's process group
+        # and fails the step, so the always() steps below still upload everything.
         run: |
           $exe = if ($IsWindows) { './AvalonDock.DevFlowIntegrationTests.exe' } else { './AvalonDock.DevFlowIntegrationTests' }
           $extra = if ($env:TEST_ARGS) { $env:TEST_ARGS -split ' ' } else { @() }
           $results = "$env:GITHUB_WORKSPACE/TestResults"
           $minutes = 25
-          $suite = Start-Process -FilePath $exe -ArgumentList (@('--report-ctrf', '--results-directory', $results) + $extra) -NoNewWindow -PassThru
-          $null = $suite.Handle   # keeps the exit code readable once the process is gone
+          $arguments = @('--report-ctrf', '--results-directory', $results) + $extra
+          if ($IsWindows) {
+            $startInfo = [System.Diagnostics.ProcessStartInfo]::new($exe)
+          } else {
+            # macOS has no setsid(1); perl's POSIX::setsid is on every runner image.
+            $startInfo = [System.Diagnostics.ProcessStartInfo]::new('perl')
+            foreach ($a in @('-MPOSIX', '-e', 'POSIX::setsid() or die "setsid: $!"; exec @ARGV or die "exec: $!"', '--', $exe)) { $startInfo.ArgumentList.Add($a) }
+          }
+          foreach ($a in $arguments) { $startInfo.ArgumentList.Add($a) }
+          $startInfo.UseShellExecute = $false
+          $suite = [System.Diagnostics.Process]::Start($startInfo)
           if ($suite.WaitForExit($minutes * 60 * 1000)) {
+            $suite.WaitForExit()
             exit $suite.ExitCode
           }
 
@@ -437,7 +453,7 @@ jobs:
             Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 25 Id, ProcessName, WorkingSet64, CPU, StartTime |
               Format-Table -AutoSize | Out-String -Width 300 | Tee-Object (Join-Path $hang 'processes.txt') | Write-Host
           } else {
-            $ps = ps -Ao pid,ppid,rss,%cpu,etime,command
+            $ps = ps -Ao pid,ppid,pgid,rss,%cpu,etime,command
             $ps | Set-Content (Join-Path $hang 'processes.txt')
             $ps | Select-Object -First 1 | Write-Host
             $ps | Where-Object { $_ -match "$pattern|dotnet" } | Write-Host
@@ -450,8 +466,13 @@ jobs:
             }
           }
           $procs | Select-Object Id, ProcessName | Format-Table -AutoSize | Out-String | Write-Host
-          try { $suite.Kill($true) } catch { }
-          $procs | Stop-Process -Force -ErrorAction SilentlyContinue
+          if ($IsWindows) {
+            try { $suite.Kill($true) } catch { }
+          } else {
+            # Never Kill($true) here (see above). The suite leads its own process group: SIGKILL all of it.
+            kill -KILL -- "-$($suite.Id)" 2>&1 | Out-Null
+          }
+          $procs | ForEach-Object { try { $_.Kill() } catch { } }
           exit 124
 
       # upload-artifact computes one root for all its paths, and the runner temp folder is not under
