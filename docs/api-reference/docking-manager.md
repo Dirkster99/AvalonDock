@@ -46,6 +46,7 @@ System.Windows.Controls.Control
 | `DocumentHeaderTemplate` | `DataTemplate` | Template for the tab header of a document. |
 | `DocumentTitleTemplate` | `DataTemplate` | Template for the title of a document. |
 | `DocumentPinnedTabsInSeparateRow` | `bool` | Shows the pinned document tabs in rows of their own, above the other tabs. Default: `false`. |
+| `DocumentTabsPlacement` | `Dock` | The side of a document pane its tabs are on: `Top`, or a list on the `Left` or the `Right` of the documents (default and VS2013 themes). Default: `Top`. |
 | `ShowPinButtonOnUnpinnedDocumentTabs` | `bool` | Shows a pin button on an unpinned document tab while it is selected or under the pointer. Default: `false`. |
 | `AnchorableHeaderTemplate` | `DataTemplate` | Template for the header of an anchorable. |
 | `AnchorableTitleTemplate` | `DataTemplate` | Template for the title of an anchorable. |

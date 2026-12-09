@@ -32,22 +32,39 @@
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="*" />
 						</Grid.RowDefinitions>
+						<!--  The outer columns hold the tabs when DockingManager.DocumentTabsPlacement lists them on a side  -->
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
 						<!--  Following border is required to catch mouse events  -->
-						<Border Grid.RowSpan="2" Background="Transparent" />
-						<Grid Panel.ZIndex="1" Visibility="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type avalonDockControls:LayoutDocumentPaneControl}}, Path=Model.ShowHeader, Converter={avalonDockConverters:BoolToVisibilityConverter}}">
+						<Border Grid.RowSpan="2" Grid.ColumnSpan="3" Background="Transparent" />
+						<Grid
+							x:Name="HeaderArea"
+							Grid.ColumnSpan="3"
+							Panel.ZIndex="1"
+							Visibility="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type avalonDockControls:LayoutDocumentPaneControl}}, Path=Model.ShowHeader, Converter={avalonDockConverters:BoolToVisibilityConverter}}">
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition />
 								<ColumnDefinition Width="Auto" />
 							</Grid.ColumnDefinitions>
+							<Grid.RowDefinitions>
+								<RowDefinition />
+								<RowDefinition Height="Auto" />
+							</Grid.RowDefinitions>
 							<avalonDockControls:DocumentPaneTabPanel
 								x:Name="HeaderPanel"
 								Grid.Row="0"
+								Grid.RowSpan="2"
 								Grid.Column="0"
+								TabsPlacement="{Binding Model.Root.Manager.DocumentTabsPlacement, RelativeSource={RelativeSource TemplatedParent}}"
 								WrapTabs="{Binding Model.Root.Manager.DocumentTabsWrap, RelativeSource={RelativeSource TemplatedParent}}"
 								IsItemsHost="true"
 								KeyboardNavigation.TabIndex="1" />
 							<avalonDockControls:DropDownButton
 								x:Name="MenuDropDownButton"
+								Grid.RowSpan="2"
 								Grid.Column="1"
 								Focusable="False"
 								Style="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}">
@@ -75,6 +92,7 @@
 							x:Name="ContentPanel"
 							Grid.Row="1"
 							Grid.Column="0"
+							Grid.ColumnSpan="3"
 							HorizontalAlignment="Stretch"
 							VerticalAlignment="Stretch"
 							Background="{TemplateBinding Background}"
@@ -94,6 +112,44 @@
 						<Trigger Property="IsEnabled" Value="false">
 							<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
 						</Trigger>
+						<!--  Tabs listed on the left of the documents  -->
+						<DataTrigger Binding="{Binding Model.Root.Manager.DocumentTabsPlacement, RelativeSource={RelativeSource Self}}" Value="Left">
+							<Setter TargetName="HeaderArea" Property="Grid.Column" Value="0" />
+							<Setter TargetName="HeaderArea" Property="Grid.ColumnSpan" Value="1" />
+							<Setter TargetName="HeaderArea" Property="Grid.RowSpan" Value="2" />
+							<Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+							<Setter TargetName="ContentPanel" Property="Grid.RowSpan" Value="2" />
+							<Setter TargetName="ContentPanel" Property="Grid.Column" Value="1" />
+							<Setter TargetName="ContentPanel" Property="Grid.ColumnSpan" Value="1" />
+							<Setter TargetName="HeaderPanel" Property="Grid.RowSpan" Value="1" />
+							<Setter TargetName="HeaderPanel" Property="Grid.ColumnSpan" Value="2" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.Row" Value="1" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.RowSpan" Value="1" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.Column" Value="0" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.ColumnSpan" Value="2" />
+							<Setter TargetName="MenuDropDownButton" Property="HorizontalAlignment" Value="Right" />
+							<!--  A tab fills the width of the list: title on the left, buttons on the right  -->
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						</DataTrigger>
+						<!--  Tabs listed on the right of the documents  -->
+						<DataTrigger Binding="{Binding Model.Root.Manager.DocumentTabsPlacement, RelativeSource={RelativeSource Self}}" Value="Right">
+							<Setter TargetName="HeaderArea" Property="Grid.Column" Value="2" />
+							<Setter TargetName="HeaderArea" Property="Grid.ColumnSpan" Value="1" />
+							<Setter TargetName="HeaderArea" Property="Grid.RowSpan" Value="2" />
+							<Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+							<Setter TargetName="ContentPanel" Property="Grid.RowSpan" Value="2" />
+							<Setter TargetName="ContentPanel" Property="Grid.Column" Value="1" />
+							<Setter TargetName="ContentPanel" Property="Grid.ColumnSpan" Value="1" />
+							<Setter TargetName="HeaderPanel" Property="Grid.RowSpan" Value="1" />
+							<Setter TargetName="HeaderPanel" Property="Grid.ColumnSpan" Value="2" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.Row" Value="1" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.RowSpan" Value="1" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.Column" Value="0" />
+							<Setter TargetName="MenuDropDownButton" Property="Grid.ColumnSpan" Value="2" />
+							<Setter TargetName="MenuDropDownButton" Property="HorizontalAlignment" Value="Right" />
+							<!--  A tab fills the width of the list: title on the left, buttons on the right  -->
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						</DataTrigger>
 						<DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Model.ChildrenCount}" Value="0">
 							<Setter TargetName="MenuDropDownButton" Property="Visibility" Value="Collapsed" />
 						</DataTrigger>
