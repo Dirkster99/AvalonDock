@@ -1844,6 +1844,25 @@ namespace AvalonDock
 			set => SetValue(DocumentPinnedTabsInSeparateRowProperty, value);
 		}
 
+		/// <summary><see cref="ShowPinButtonOnUnpinnedDocumentTabs"/> dependency property.</summary>
+		public static readonly DependencyProperty ShowPinButtonOnUnpinnedDocumentTabsProperty = DependencyProperty.Register(nameof(ShowPinButtonOnUnpinnedDocumentTabs), typeof(bool), typeof(DockingManager),
+			new FrameworkPropertyMetadata(false));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether a document tab that is not pinned shows a pin button while it is selected or the pointer is over it.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see langword="false"/>: only a pinned tab shows its pin button. A theme whose tab has no pin button ignores the value.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets whether an unpinned document tab shows a pin button while it is selected or the pointer is over it.")]
+		[Category("Document")]
+		public bool ShowPinButtonOnUnpinnedDocumentTabs
+		{
+			get => (bool)GetValue(ShowPinButtonOnUnpinnedDocumentTabsProperty);
+			set => SetValue(ShowPinButtonOnUnpinnedDocumentTabsProperty, value);
+		}
+
 		/// <summary><see cref="IgnoreTabControlKeyBindings"/> dependency property.</summary>
 		public static readonly DependencyProperty IgnoreTabControlKeyBindingsProperty = DependencyProperty.Register(nameof(IgnoreTabControlKeyBindings), typeof(bool), typeof(DockingManager),
 					new FrameworkPropertyMetadata(null));
