@@ -128,6 +128,31 @@ By default only a pinned tab shows a pin button, which unpins it. Set
 
 The setting is a display preference of the `DockingManager` and is not stored in the layout file.
 
+### Tabs on a Side
+
+By default the tabs of a document pane are above its documents. Set
+`DockingManager.DocumentTabsPlacement` to list them on the left or the right instead, as Visual
+Studio's vertical tabs do:
+
+```xml
+<DockingManager DocumentTabsPlacement="Left" />
+```
+
+- The tabs are listed one below the other, each as wide as the list, with the title on the left
+  and the buttons on the right. The list is as wide as its widest tab.
+- A tab that does not fit in the height of the pane is hidden, and a selected one is brought to
+  the front, as in a row of tabs. Pinned tabs stay first, and the [preview tab](#preview-tab) is
+  shown below the tabs that fit.
+- The button that lists all documents of the pane moves below the list.
+- `DocumentTabsWrap` and `DocumentPinnedTabsInSeparateRow` only apply to tabs above the documents.
+
+The default theme and the VS2013 themes support it. Any other theme, and `Dock.Bottom` in every
+theme, keeps the tabs above the documents: the list is laid out by `DocumentPaneTabPanel`, but
+only a pane template that can move the panel to a side sets its `TabsPlacement`. A custom pane
+template does the same to support it.
+
+The setting is a display preference of the `DockingManager` and is not stored in the layout file.
+
 ### Preview Tab
 
 The preview tab shows a document the user is only looking at, as in Visual Studio: opening the next
