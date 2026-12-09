@@ -138,8 +138,9 @@ documentPane.Children.Add(new LayoutDocument { Title = "File.cs", Content = view
 ```
 
 - A layout has one preview at most. The content that becomes the preview, or is added as one,
-  takes the place of the current one, which is closed. A preview that refuses to close (its
-  `Closing` event was cancelled) stays open as an ordinary tab.
+  takes the place of the current one, which is closed as the user would close it: with the
+  `CloseCommand` of its layout item, so a command of your own runs. A preview that stays open
+  (`CanClose` is off, or closing was cancelled) becomes an ordinary tab.
 - The preview is the last tab of its `LayoutDocumentPane`. The tab panel shows it at the far end
   and never hides it when the tabs overflow.
 - Clearing `IsPreview` keeps the tab open where it is; so does **Keep Tab Open**

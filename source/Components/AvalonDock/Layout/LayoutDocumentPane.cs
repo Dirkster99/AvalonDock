@@ -139,6 +139,17 @@ namespace AvalonDock.Layout
 		}
 
 		/// <summary>
+		/// Gets the child that is the preview, if this pane holds it.
+		/// </summary>
+		public LayoutContent PreviewChild => Children.FirstOrDefault(c => c.IsPreview);
+
+		/// <summary>
+		/// Announces that <see cref="LayoutContent.IsPreview"/> of a child changed. The tab panel shows
+		/// the preview tab apart, also when the child stays where it is.
+		/// </summary>
+		internal void OnPreviewChildChanged() => RaisePropertyChanged(nameof(PreviewChild));
+
+		/// <summary>
 		/// Moves a child that just became the preview behind the other children.
 		/// </summary>
 		/// <param name="child">The child to move.</param>

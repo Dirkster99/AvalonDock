@@ -17,6 +17,12 @@ namespace AvalonDock.Layout
 		private readonly ChildCollection _children;
 		private bool _isVisible = true;
 
+		[NonSerialized]
+		private int _childrenNotifications;
+
+		[NonSerialized]
+		private List<Action> _actionsAfterChildrenNotification;
+
 		/// <summary>
 		/// Initializes a new instance of the <see cref="LayoutGroup{T}"/> class.
 		/// </summary>
@@ -94,6 +100,33 @@ namespace AvalonDock.Layout
 		}
 
 		/// <summary>
+		/// Runs an action that may change <see cref="Children"/>: at once, or, while a change of the
+		/// collection is still being announced, when that announcement has ended. The collection refuses
+		/// a change made by one of the listeners it is announcing a change to.
+		/// </summary>
+		/// <param name="action">The action to run.</param>
+		internal void RunWhenChildrenCanChange(Action action)
+		{
+			if (_childrenNotifications == 0)
+			{
+				action();
+				return;
+			}
+
+			(_actionsAfterChildrenNotification ?? (_actionsAfterChildrenNotification = new List<Action>())).Add(action);
+		}
+
+		private void RunActionsAfterChildrenNotification()
+		{
+			while (_childrenNotifications == 0 && _actionsAfterChildrenNotification != null && _actionsAfterChildrenNotification.Count > 0)
+			{
+				var action = _actionsAfterChildrenNotification[0];
+				_actionsAfterChildrenNotification.RemoveAt(0);
+				action();
+			}
+		}
+
+		/// <summary>
 		/// Removes the child at.
 		/// </summary>
 		/// <param name="childIndex">The child index.</param>
@@ -144,7 +177,10 @@ namespace AvalonDock.Layout
 			{
 				var index = _children.IndexOf(oldT);
 				_children.Insert(index, newT);
-				_children.RemoveAt(index + 1);
+
+				// Not by index: the group may have placed the new child elsewhere (a pinned or a preview
+				// document), and a new preview has closed the old child already when that was the preview.
+				_children.Remove(oldT);
 			}
 		}
 
@@ -256,6 +292,22 @@ namespace AvalonDock.Layout
 			{
 				base.InsertItem(_owner.CoerceChildIndex(index, item), item);
 				_owner.OnChildInserted(item);
+			}
+
+			/// <inheritdoc/>
+			protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
+			{
+				_owner._childrenNotifications++;
+				try
+				{
+					base.OnCollectionChanged(e);
+				}
+				finally
+				{
+					_owner._childrenNotifications--;
+				}
+
+				_owner.RunActionsAfterChildrenNotification();
 			}
 
 			/// <inheritdoc/>

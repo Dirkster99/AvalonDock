@@ -1,9 +1,14 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Xml.Serialization;
 using AvalonDock;
+using AvalonDock.Controls;
 using AvalonDock.Core.Serialization.Dto;
 using AvalonDock.Layout;
 using NUnit.Framework;
@@ -184,6 +189,103 @@ namespace AvalonDockTest
 		}
 
 		[Test]
+		public void APreviewThatCannotBeClosed_StaysAsAnOrdinaryTab()
+		{
+			var pane = CreatePane(out var a, out var b, out _, out _);
+			CreateRoot(pane);
+			a.IsPreview = true;
+			a.CanClose = false;
+
+			b.IsPreview = true;
+
+			Assert.That(Order(pane), Is.EqualTo("CDAB"));
+			Assert.That(a.IsPreview, Is.False);
+			Assert.That(b.IsPreview, Is.True);
+		}
+
+		[Test]
+		public void TheReplacedPreview_IsClosedWithTheCloseCommandOfItsLayoutItem()
+		{
+			var pane = CreatePane(out var a, out var b, out _, out _);
+			var manager = new DockingManager { Layout = CreateRoot(pane) };
+			a.IsPreview = true;
+			var command = new CountingCommand();
+			manager.GetLayoutItemFromModel(a).CloseCommand = command;
+
+			b.IsPreview = true;
+
+			Assert.That(command.Executed, Is.EqualTo(1), "The application's close command decides what closing means.");
+			Assert.That(Order(pane), Is.EqualTo("CDAB"), "The command left the tab open, so it stays as an ordinary one.");
+			Assert.That(a.IsPreview, Is.False);
+			Assert.That(b.IsPreview, Is.True);
+		}
+
+		[Test]
+		public void ReplaceChild_WithAPreview_RemovesTheReplacedChild()
+		{
+			var pane = CreatePane(out var a, out _, out _, out _);
+			CreateRoot(pane);
+
+			pane.ReplaceChild(a, new LayoutDocument { Title = "P", IsPreview = true });
+
+			Assert.That(Order(pane), Is.EqualTo("BCDP"), "The preview went to the end, and A is the child that left.");
+		}
+
+		[Test]
+		public void ReplaceChild_OfThePreviewWithAPreview_LeavesTheNewOne()
+		{
+			var pane = CreatePane(out _, out _, out _, out var d);
+			CreateRoot(pane);
+			d.IsPreview = true;
+
+			pane.ReplaceChild(d, new LayoutDocument { Title = "P", IsPreview = true });
+
+			Assert.That(Order(pane), Is.EqualTo("ABCP"));
+		}
+
+		[Test]
+		public void APreviewSetByTheItemStyleWhileItIsAdded_ReplacesTheCurrentPreview()
+		{
+			var pane = CreatePane(out var a, out _, out _, out _);
+			var manager = new DockingManager { Layout = CreateRoot(pane), LayoutItemContainerStyleSelector = new PreviewStyleSelector() };
+			a.IsPreview = true;
+
+			// A shown pane listens to its children as well, and a collection with several listeners
+			// refuses a change made while it announces one.
+			pane.Children.CollectionChanged += (sender, e) => { };
+
+			var preview = new LayoutDocument { Title = "P", Content = PreviewStyleSelector.PreviewContent };
+			Assert.That(() => pane.Children.Insert(0, preview), Throws.Nothing);
+
+			Assert.That(preview.IsPreview, Is.True, "The style marked the new content.");
+			Assert.That(manager.GetLayoutItemFromModel(preview).IsPreview, Is.True);
+			Assert.That(Order(pane), Is.EqualTo("BCDP"), "The previous preview was closed and the new one moved behind the others.");
+		}
+
+		[Test]
+		public void Pane_AnnouncesItsPreviewChild_AlsoWhenTheChildStaysInPlace()
+		{
+			var pane = CreatePane(out _, out _, out _, out var d);
+			CreateRoot(pane);
+			var announced = 0;
+			pane.PropertyChanged += (sender, e) =>
+			{
+				if (e.PropertyName == nameof(LayoutDocumentPane.PreviewChild)) announced++;
+			};
+
+			d.IsPreview = true;
+
+			Assert.That(Order(pane), Is.EqualTo("ABCD"), "The last child did not move.");
+			Assert.That(announced, Is.EqualTo(1));
+			Assert.That(pane.PreviewChild, Is.SameAs(d));
+
+			d.IsPreview = false;
+
+			Assert.That(announced, Is.EqualTo(2));
+			Assert.That(pane.PreviewChild, Is.Null);
+		}
+
+		[Test]
 		public void Preview_IsNotWrittenToALayoutFile()
 		{
 			var serializer = new XmlSerializer(typeof(LayoutDocumentDto));
@@ -192,6 +294,37 @@ namespace AvalonDockTest
 
 			Assert.That(typeof(LayoutContentDto).GetProperty("IsPreview"), Is.Null);
 			Assert.That(writer.ToString(), Does.Not.Contain("IsPreview"));
+		}
+
+		private sealed class CountingCommand : ICommand
+		{
+			public event EventHandler CanExecuteChanged
+			{
+				add { }
+				remove { }
+			}
+
+			public int Executed { get; private set; }
+
+			public bool CanExecute(object parameter) => true;
+
+			public void Execute(object parameter) => Executed++;
+		}
+
+		private sealed class PreviewStyleSelector : StyleSelector
+		{
+			public const string PreviewContent = "preview";
+
+			private readonly Style _previewStyle = CreatePreviewStyle();
+
+			public override Style SelectStyle(object item, DependencyObject container) => Equals(item, PreviewContent) ? _previewStyle : null;
+
+			private static Style CreatePreviewStyle()
+			{
+				var style = new Style(typeof(LayoutItem));
+				style.Setters.Add(new Setter(LayoutItem.IsPreviewProperty, true));
+				return style;
+			}
 		}
 	}
 }

@@ -471,7 +471,7 @@ namespace AvalonDock.Layout
 				// Pinning keeps a preview tab open: it stops being the preview before it moves.
 				if (value) IsPreview = false;
 				_isPinned = value;
-				(Parent as LayoutDocumentPane)?.MoveToPinBoundary(this);
+				RunWhenParentCanChange(() => (Parent as LayoutDocumentPane)?.MoveToPinBoundary(this));
 				RaisePropertyChanged(nameof(IsPinned));
 			}
 		}
@@ -491,29 +491,51 @@ namespace AvalonDock.Layout
 			set
 			{
 				if (_isPreview == value) return;
+
+				// A pinned tab is kept open on purpose, so it is unpinned rather than left in both states.
+				if (value) IsPinned = false;
+				_isPreview = value;
 				if (value)
 				{
-					// A pinned tab is kept open on purpose, so it is unpinned rather than left in both states.
-					IsPinned = false;
-					ReplaceOtherPreviews();
+					// A LayoutItemContainerStyle can set the value while the pane is still announcing that
+					// this content was added: the other preview is closed and this one moved after that.
+					RunWhenParentCanChange(() =>
+					{
+						if (!_isPreview) return;
+						ReplaceOtherPreviews();
+						(Parent as LayoutDocumentPane)?.MoveToEnd(this);
+					});
 				}
 
-				_isPreview = value;
-				if (value) (Parent as LayoutDocumentPane)?.MoveToEnd(this);
+				(Parent as LayoutDocumentPane)?.OnPreviewChildChanged();
 				RaisePropertyChanged(nameof(IsPreview));
 			}
 		}
 
+		private void RunWhenParentCanChange(Action action)
+		{
+			if (Parent is LayoutDocumentPane pane) pane.RunWhenChildrenCanChange(action);
+			else action();
+		}
+
 		/// <summary>
 		/// Closes the other previews of this content's layout, because this content is taking their
-		/// place. A preview that refuses to close stays open as an ordinary tab.
+		/// place. They are closed as the user would close them: not at all when
+		/// <see cref="CanClose"/> is off, and with the close command of their layout item, which an
+		/// application may have replaced. A preview that stays open becomes an ordinary tab.
 		/// </summary>
 		internal void ReplaceOtherPreviews()
 		{
 			if (!(Root is LayoutRoot layoutRoot)) return;
 			foreach (var other in layoutRoot.Descendents().OfType<LayoutContent>().Where(c => c.IsPreview && !ReferenceEquals(c, this)).ToArray())
 			{
-				other.Close();
+				if (other.CanClose)
+				{
+					var closeCommand = layoutRoot.Manager?.GetLayoutItemFromModel(other)?.CloseCommand;
+					if (closeCommand == null) other.Close();
+					else if (closeCommand.CanExecute(null)) closeCommand.Execute(null);
+				}
+
 				if (other.Parent != null) other.IsPreview = false;
 			}
 		}

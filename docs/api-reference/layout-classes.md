@@ -147,6 +147,7 @@ A tabbed container for `LayoutDocument` items.
 | `Children` | `ObservableCollection<LayoutContent>` | Document children. |
 | `SelectedContentIndex` | `int` | Index of the selected tab. |
 | `PinnedChildrenCount` | `int` | Number of pinned children. They always come first in `Children`. |
+| `PreviewChild` | `LayoutContent` | The child that is the preview, or `null`. It is always last in `Children`. |
 
 ### LayoutAnchorablePane
 

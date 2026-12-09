@@ -22,6 +22,11 @@ namespace AvalonDock.Controls
 		private static readonly DependencyProperty PinnedTabsCountProperty = DependencyProperty.Register("PinnedTabsCount", typeof(int), typeof(DocumentPaneTabPanel),
 			new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+		// Marking the last tab as the preview does not reorder the children either, and not every theme
+		// draws the preview tab differently.
+		private static readonly DependencyProperty PreviewTabProperty = DependencyProperty.Register("PreviewTab", typeof(object), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
 		/// <summary>
 		/// Initializes a new instance of the <see cref="DocumentPaneTabPanel"/> class.
 		/// </summary>
@@ -52,6 +57,7 @@ namespace AvalonDock.Controls
 			if (ReadLocalValue(PinnedTabsInSeparateRowProperty) == DependencyProperty.UnsetValue)
 				SetBinding(PinnedTabsInSeparateRowProperty, new Binding("Model.Root.Manager.DocumentPinnedTabsInSeparateRow") { Source = TemplatedParent });
 			SetBinding(PinnedTabsCountProperty, new Binding("Model.PinnedChildrenCount") { Source = TemplatedParent });
+			SetBinding(PreviewTabProperty, new Binding("Model.PreviewChild") { Source = TemplatedParent });
 		}
 
 		/// <inheritdoc/>
