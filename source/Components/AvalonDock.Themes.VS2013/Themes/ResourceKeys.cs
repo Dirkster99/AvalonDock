@@ -272,6 +272,158 @@ namespace AvalonDock.Themes.VS2013.Themes
 		/// </summary>
 		public static readonly ComponentResourceKey DocumentWellTabButtonUnselectedTabHoveredButtonPressedGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellTabButtonUnselectedTabHoveredButtonPressedGlyph");
 
+		// Document Well : Preview Tab (the tab VS calls provisional) and the buttons on it
+
+		/// <summary>
+		/// Gets the resource key for the preview tab selected, active background brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabSelectedActiveBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabSelectedActiveBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab selected, active text brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabSelectedActiveText = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabSelectedActiveText");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab selected, inactive background brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabSelectedInactiveBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabSelectedInactiveBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab selected, inactive text brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabSelectedInactiveText = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabSelectedInactiveText");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab unselected background brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabUnselectedBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabUnselectedBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab unselected text brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabUnselectedText = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabUnselectedText");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab unselected, hovered background brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabUnselectedHoveredBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabUnselectedHoveredBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab unselected, hovered text brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabUnselectedHoveredText = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabUnselectedHoveredText");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab button glyph on the selected, active tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedActiveGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedActiveGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab button glyph on the selected, inactive tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedInactiveGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedInactiveGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab button glyph on the unselected tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab button glyph on the unselected, hovered tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedTabHoveredGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedTabHoveredGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button background on the selected, active tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedActiveHoveredBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedActiveHoveredBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button border on the selected, active tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedActiveHoveredBorder = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedActiveHoveredBorder");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button glyph on the selected, active tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedActiveHoveredGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedActiveHoveredGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button background on the selected, active tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedActivePressedBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedActivePressedBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button border on the selected, active tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedActivePressedBorder = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedActivePressedBorder");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button glyph on the selected, active tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedActivePressedGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedActivePressedGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button background on the selected, inactive tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button border on the selected, inactive tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button glyph on the selected, inactive tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button background on the selected, inactive tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedInactivePressedBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedInactivePressedBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button border on the selected, inactive tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedInactivePressedBorder = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedInactivePressedBorder");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button glyph on the selected, inactive tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonSelectedInactivePressedGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonSelectedInactivePressedGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button background on the unselected, hovered tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button border on the unselected, hovered tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBorder = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBorder");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab hovered button glyph on the unselected, hovered tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredGlyph");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button background on the unselected, hovered tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBackground = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBackground");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button border on the unselected, hovered tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBorder = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBorder");
+
+		/// <summary>
+		/// Gets the resource key for the preview tab pressed button glyph on the unselected, hovered tab brush.
+		/// </summary>
+		public static readonly ComponentResourceKey DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedGlyph = new ComponentResourceKey(typeof(ResourceKeys), "DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedGlyph");
+
 		// Tool Window : Caption
 		// Background of selected toolwindow (AccentColor)
 

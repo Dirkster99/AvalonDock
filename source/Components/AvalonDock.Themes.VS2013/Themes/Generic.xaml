@@ -279,6 +279,24 @@
 							<Setter TargetName="BD" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabSelectedInactiveBackground}}" />
 						</MultiDataTrigger>
 
+						<!--  The line under the tabs takes the color of a selected preview tab  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding SelectedItem.IsPreview, RelativeSource={RelativeSource Self}}" Value="True" />
+								<Condition Binding="{Binding SelectedItem.IsActive, RelativeSource={RelativeSource Self}}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="BD" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabSelectedActiveBackground}}" />
+						</MultiDataTrigger>
+
+						<!--  Preview tab selected, inactive  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding SelectedItem.IsPreview, RelativeSource={RelativeSource Self}}" Value="True" />
+								<Condition Binding="{Binding SelectedItem.IsActive, RelativeSource={RelativeSource Self}}" Value="False" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="BD" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabSelectedInactiveBackground}}" />
+						</MultiDataTrigger>
+
 						<Trigger Property="IsEnabled" Value="false">
 							<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
 						</Trigger>
@@ -364,6 +382,47 @@
 										<Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabUnselectedHoveredText}}" />
 										<Setter Property="Panel.ZIndex" Value="0" />
 									</MultiTrigger>
+
+									<!--  Document Well : Preview Tab / Unselected (the colors VS gives its provisional tab)  -->
+									<MultiDataTrigger>
+										<MultiDataTrigger.Conditions>
+											<Condition Binding="{Binding IsPreview}" Value="True" />
+										</MultiDataTrigger.Conditions>
+										<Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabUnselectedBackground}}" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabUnselectedText}}" />
+									</MultiDataTrigger>
+
+									<!--  Document Well : Preview Tab / Selected, active  -->
+									<MultiDataTrigger>
+										<MultiDataTrigger.Conditions>
+											<Condition Binding="{Binding IsPreview}" Value="True" />
+											<Condition Binding="{Binding IsActive}" Value="True" />
+										</MultiDataTrigger.Conditions>
+										<Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabSelectedActiveBackground}}" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabSelectedActiveText}}" />
+									</MultiDataTrigger>
+
+									<!--  Document Well : Preview Tab / Selected, inactive  -->
+									<MultiDataTrigger>
+										<MultiDataTrigger.Conditions>
+											<Condition Binding="{Binding IsPreview}" Value="True" />
+											<Condition Binding="{Binding IsActive}" Value="False" />
+											<Condition Binding="{Binding IsSelected}" Value="True" />
+										</MultiDataTrigger.Conditions>
+										<Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabSelectedInactiveBackground}}" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabSelectedInactiveText}}" />
+									</MultiDataTrigger>
+
+									<!--  Document Well : Preview Tab / Unselected, hovered  -->
+									<MultiDataTrigger>
+										<MultiDataTrigger.Conditions>
+											<Condition Binding="{Binding IsPreview}" Value="True" />
+											<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+											<Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="False" />
+										</MultiDataTrigger.Conditions>
+										<Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabUnselectedHoveredBackground}}" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabUnselectedHoveredText}}" />
+									</MultiDataTrigger>
 
 									<Trigger Property="IsEnabled" Value="false">
 										<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
@@ -1778,6 +1837,257 @@
 							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabButtonSelectedInactivePressedBackground}}" />
 							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabButtonSelectedInactivePressedBorder}}" />
 							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabButtonSelectedInactivePressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Unselected. The preview tab has its own button colors, as in VS  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, last focused  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, last focused, close button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, last focused, keep-open button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, last focused, close button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, last focused, keep-open button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, active  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, active, close button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, active, keep-open button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, active, close button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, active, keep-open button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Unselected, tab hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="False" />
+								<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Unselected, tab hovered, close button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="False" />
+								<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Unselected, tab hovered, keep-open button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="False" />
+								<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Unselected, tab hovered, close button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="False" />
+								<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Unselected, tab hovered, keep-open button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsLastFocusedDocument}" Value="False" />
+								<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, inactive  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsSelected}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, inactive, close button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsSelected}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, inactive, keep-open button hovered  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsSelected}" Value="True" />
+								<Condition Binding="{Binding IsMouseOver, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, inactive, close button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsSelected}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentCloseButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentCloseButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBackground}}" />
+							<Setter TargetName="DocumentCloseButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
+						</MultiDataTrigger>
+
+						<!--  Document Well : Preview Tab : Button / Selected, inactive, keep-open button pressed  -->
+						<MultiDataTrigger>
+							<MultiDataTrigger.Conditions>
+								<Condition Binding="{Binding IsPreview}" Value="True" />
+								<Condition Binding="{Binding IsActive}" Value="False" />
+								<Condition Binding="{Binding IsSelected}" Value="True" />
+								<Condition Binding="{Binding IsMouseCaptured, ElementName=DocumentKeepOpenButton}" Value="True" />
+							</MultiDataTrigger.Conditions>
+							<Setter TargetName="DocumentKeepOpenButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBackground}}" />
+							<Setter TargetName="DocumentKeepOpenButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBorder}}" />
+							<Setter TargetName="PART_ImgPinClose" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph}}" />
 						</MultiDataTrigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
