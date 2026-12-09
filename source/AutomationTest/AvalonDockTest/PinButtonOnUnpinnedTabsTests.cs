@@ -95,6 +95,30 @@ namespace AvalonDockTest
 		}
 
 		[Test]
+		public void WithTheSetting_ThePreviewTabShowsNoPinButton_UntilItIsKeptOpen()
+		{
+			var window = CreateWindow(out var selected, out _);
+			try
+			{
+				window.dockingManager.ShowPinButtonOnUnpinnedDocumentTabs = true;
+				selected.IsPreview = true;
+				Refresh(window);
+
+				// The preview tab has the keep-open button in that place.
+				Assert.That(PinButton(window, selected).Visibility, Is.EqualTo(Visibility.Collapsed));
+
+				selected.IsPreview = false;
+				Refresh(window);
+
+				Assert.That(PinButton(window, selected).Visibility, Is.EqualTo(Visibility.Visible));
+			}
+			finally
+			{
+				window.Close();
+			}
+		}
+
+		[Test]
 		public void AThemeWithoutAPinButton_IgnoresTheSetting()
 		{
 			var errors = new BindingErrors();

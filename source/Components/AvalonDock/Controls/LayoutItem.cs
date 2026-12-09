@@ -23,6 +23,7 @@ namespace AvalonDock.Controls
 		private ICommand _defaultCloseAllCommand;
 		private ICommand _defaultTogglePinCommand;
 		private ICommand _defaultCloseAllButPinnedCommand;
+		private ICommand _defaultKeepOpenCommand;
 		private ICommand _defaultActivateCommand;
 		private ICommand _defaultNewVerticalTabGroupCommand;
 		private ICommand _defaultNewHorizontalTabGroupCommand;
@@ -573,6 +574,58 @@ namespace AvalonDock.Controls
 		private void ExecuteCloseAllButPinnedCommand(object parameter) => LayoutElement.Root.Manager.ExecuteCloseAllButPinnedCommand();
 
 		/// <summary>
+		/// <see cref="IsPreview"/> dependency property.
+		/// </summary>
+		public static readonly DependencyProperty IsPreviewProperty = DependencyProperty.Register(nameof(IsPreview), typeof(bool), typeof(LayoutItem),
+				new FrameworkPropertyMetadata(false, OnIsPreviewChanged));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the content's tab is the preview tab of the layout.
+		/// </summary>
+		[Bindable(true)]
+		[Description("Gets/sets whether the tab is the preview tab, which the next preview replaces.")]
+		[Category("Other")]
+		public bool IsPreview
+		{
+			get => (bool)GetValue(IsPreviewProperty);
+			set => SetValue(IsPreviewProperty, value);
+		}
+
+		/// <summary>Handles changes to the <see cref="IsPreview"/> property.</summary>
+		private static void OnIsPreviewChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnIsPreviewChanged(e);
+
+		/// <summary>
+		/// Carries a changed <see cref="IsPreview"/> value over to the layout model.
+		/// </summary>
+		/// <param name="e">The event arguments.</param>
+		protected virtual void OnIsPreviewChanged(DependencyPropertyChangedEventArgs e)
+		{
+			if (LayoutElement != null) LayoutElement.IsPreview = (bool)e.NewValue;
+		}
+
+		/// <summary>
+		/// <see cref="KeepOpenCommand"/> dependency property.
+		/// </summary>
+		public static readonly DependencyProperty KeepOpenCommandProperty = DependencyProperty.Register(nameof(KeepOpenCommand), typeof(ICommand), typeof(LayoutItem),
+				new FrameworkPropertyMetadata(null));
+
+		/// <summary>
+		/// Gets or sets the command that keeps the preview tab open as an ordinary tab.
+		/// </summary>
+		[Bindable(true)]
+		[Description("Gets/sets the command that keeps the preview tab open.")]
+		[Category("Other")]
+		public ICommand KeepOpenCommand
+		{
+			get => (ICommand)GetValue(KeepOpenCommandProperty);
+			set => SetValue(KeepOpenCommandProperty, value);
+		}
+
+		private bool CanExecuteKeepOpenCommand(object parameter) => LayoutElement != null && LayoutElement.IsPreview;
+
+		private void ExecuteKeepOpenCommand(object parameter) => LayoutElement.IsPreview = false;
+
+		/// <summary>
 		/// <see cref="ActivateCommand"/> dependency property.
 		/// </summary>
 		public static readonly DependencyProperty ActivateCommandProperty = DependencyProperty.Register(nameof(ActivateCommand), typeof(ICommand), typeof(LayoutItem),
@@ -850,6 +903,7 @@ namespace AvalonDock.Controls
 			_defaultCloseAllCommand = new RelayCommand<object>(ExecuteCloseAllCommand, CanExecuteCloseAllCommand);
 			_defaultTogglePinCommand = new RelayCommand<object>(ExecuteTogglePinCommand, CanExecuteTogglePinCommand);
 			_defaultCloseAllButPinnedCommand = new RelayCommand<object>(ExecuteCloseAllButPinnedCommand, CanExecuteCloseAllButPinnedCommand);
+			_defaultKeepOpenCommand = new RelayCommand<object>(ExecuteKeepOpenCommand, CanExecuteKeepOpenCommand);
 			_defaultActivateCommand = new RelayCommand<object>(ExecuteActivateCommand, CanExecuteActivateCommand);
 			_defaultNewVerticalTabGroupCommand = new RelayCommand<object>(ExecuteNewVerticalTabGroupCommand, CanExecuteNewVerticalTabGroupCommand);
 			_defaultNewHorizontalTabGroupCommand = new RelayCommand<object>(ExecuteNewHorizontalTabGroupCommand, CanExecuteNewHorizontalTabGroupCommand);
@@ -876,6 +930,8 @@ namespace AvalonDock.Controls
 				BindingOperations.ClearBinding(this, TogglePinCommandProperty);
 			if (CloseAllButPinnedCommand == _defaultCloseAllButPinnedCommand)
 				BindingOperations.ClearBinding(this, CloseAllButPinnedCommandProperty);
+			if (KeepOpenCommand == _defaultKeepOpenCommand)
+				BindingOperations.ClearBinding(this, KeepOpenCommandProperty);
 			if (ActivateCommand == _defaultActivateCommand)
 				BindingOperations.ClearBinding(this, ActivateCommandProperty);
 			if (NewVerticalTabGroupCommand == _defaultNewVerticalTabGroupCommand)
@@ -907,6 +963,8 @@ namespace AvalonDock.Controls
 				TogglePinCommand = _defaultTogglePinCommand;
 			if (CloseAllButPinnedCommand == null)
 				CloseAllButPinnedCommand = _defaultCloseAllButPinnedCommand;
+			if (KeepOpenCommand == null)
+				KeepOpenCommand = _defaultKeepOpenCommand;
 			if (ActivateCommand == null)
 				ActivateCommand = _defaultActivateCommand;
 			if (NewVerticalTabGroupCommand == null)
@@ -931,6 +989,7 @@ namespace AvalonDock.Controls
 			// Only a pinned model is carried over: writing the default would push false through a two-way
 			// binding into a view model that has not been read yet.
 			if (LayoutElement.IsPinned) SetCurrentValue(IsPinnedProperty, true);
+			if (LayoutElement.IsPreview) SetCurrentValue(IsPreviewProperty, true);
 		}
 
 		/// <summary>
@@ -1000,6 +1059,8 @@ namespace AvalonDock.Controls
 		{
 			if (e.PropertyName == nameof(LayoutContent.IsPinned) && LayoutElement != null)
 				SetCurrentValue(IsPinnedProperty, LayoutElement.IsPinned);
+			if (e.PropertyName == nameof(LayoutContent.IsPreview) && LayoutElement != null)
+				SetCurrentValue(IsPreviewProperty, LayoutElement.IsPreview);
 		}
 
 		private void LayoutElement_IsSelectedChanged(object sender, EventArgs e)

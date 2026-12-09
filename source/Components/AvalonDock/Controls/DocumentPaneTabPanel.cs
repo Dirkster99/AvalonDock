@@ -22,6 +22,11 @@ namespace AvalonDock.Controls
 		private static readonly DependencyProperty PinnedTabsCountProperty = DependencyProperty.Register("PinnedTabsCount", typeof(int), typeof(DocumentPaneTabPanel),
 			new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+		// Marking the last tab as the preview does not reorder the children either, and not every theme
+		// draws the preview tab differently.
+		private static readonly DependencyProperty PreviewTabProperty = DependencyProperty.Register("PreviewTab", typeof(object), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
 		/// <summary>
 		/// Initializes a new instance of the <see cref="DocumentPaneTabPanel"/> class.
 		/// </summary>
@@ -52,6 +57,7 @@ namespace AvalonDock.Controls
 			if (ReadLocalValue(PinnedTabsInSeparateRowProperty) == DependencyProperty.UnsetValue)
 				SetBinding(PinnedTabsInSeparateRowProperty, new Binding("Model.Root.Manager.DocumentPinnedTabsInSeparateRow") { Source = TemplatedParent });
 			SetBinding(PinnedTabsCountProperty, new Binding("Model.PinnedChildrenCount") { Source = TemplatedParent });
+			SetBinding(PreviewTabProperty, new Binding("Model.PreviewChild") { Source = TemplatedParent });
 		}
 
 		/// <inheritdoc/>
@@ -165,11 +171,24 @@ namespace AvalonDock.Controls
 		/// into view, so the panel has to be arranged again.</returns>
 		private static bool ArrangeTabLine(List<UIElement> visibleChildren, double top, double width, double height)
 		{
+			// The preview tab is always shown, at the far end of the line: the other tabs share what
+			// is left of the width.
+			var previewTab = visibleChildren.OfType<TabItem>().LastOrDefault(tab => tab.Content is LayoutContent content && content.IsPreview);
+			var previewWidth = previewTab == null ? 0.0 : Math.Min(previewTab.DesiredSize.Width, width);
+			var tabsWidth = width - previewWidth;
+			if (previewTab != null)
+			{
+				previewTab.Visibility = System.Windows.Visibility.Visible;
+				previewTab.Arrange(new Rect(tabsWidth, top, previewWidth, height));
+			}
+
 			var offset = 0.0;
 			var skipAllOthers = false;
 			foreach (TabItem doc in visibleChildren)
 			{
-				if (skipAllOthers || offset + doc.DesiredSize.Width > width)
+				if (ReferenceEquals(doc, previewTab)) continue;
+
+				if (skipAllOthers || offset + doc.DesiredSize.Width > tabsWidth)
 				{
 					bool isLayoutContentSelected = false;
 					var layoutContent = doc.Content as LayoutContent;

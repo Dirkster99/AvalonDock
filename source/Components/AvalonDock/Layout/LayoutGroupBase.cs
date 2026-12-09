@@ -24,6 +24,36 @@ namespace AvalonDock.Layout
 		public event EventHandler<ChildrenTreeChangedEventArgs> ChildrenTreeChanged;
 
 		/// <summary>
+		/// Runs an action that may change the children of this group or of the groups around it: at
+		/// once, or, while one of them is still announcing a change of its children, when the outermost
+		/// of those announcements has ended. Closing a content can empty its pane, which is then taken
+		/// out of the group that holds it.
+		/// </summary>
+		/// <param name="action">The action to run.</param>
+		internal void RunWhenChildrenCanChange(Action action)
+		{
+			LayoutGroupBase announcing = null;
+			for (var group = this; group != null; group = group.Parent as LayoutGroupBase)
+			{
+				if (group.IsAnnouncingChildren) announcing = group;
+			}
+
+			if (announcing == null) action();
+			else announcing.RunAfterChildrenAnnouncement(action);
+		}
+
+		/// <summary>
+		/// Gets a value indicating whether this group is announcing a change of its children.
+		/// </summary>
+		internal virtual bool IsAnnouncingChildren => false;
+
+		/// <summary>
+		/// Runs an action when this group has finished announcing a change of its children.
+		/// </summary>
+		/// <param name="action">The action to run.</param>
+		internal virtual void RunAfterChildrenAnnouncement(Action action) => action();
+
+		/// <summary>
 		/// Raises the children tree changed.
 		/// </summary>
 		internal void RaiseChildrenTreeChanged()

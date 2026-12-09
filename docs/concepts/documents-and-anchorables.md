@@ -57,6 +57,7 @@ A `LayoutDocument` represents a piece of content that the user is actively worki
 | `IsActive` | `bool` | Whether this document is currently active/focused. |
 | `IsSelected` | `bool` | Whether this document's tab is selected in its pane. |
 | `IsPinned` | `bool` | Whether the tab is pinned. Default: `false`. See [Pinned Tabs](#pinned-tabs). |
+| `IsPreview` | `bool` | Whether this is the preview tab. Default: `false`. See [Preview Tab](#preview-tab). |
 | `IconSource` | `ImageSource` | Icon displayed on the tab. |
 | `ToolTip` | `object` | Tooltip shown when hovering the tab. |
 
@@ -124,8 +125,33 @@ By default only a pinned tab shows a pin button, which unpins it. Set
 - The button belongs to the tab template of the built-in default theme and of the VS2013 theme.
   The other themes have no pin button on their tabs and ignore the setting; their context menu
   still offers **Pin Tab**.
+- The [preview tab](#preview-tab) shows no pin button: it has its keep-open button there. Its
+  context menu still offers **Pin Tab**, which keeps it open and pins it.
 
 The setting is a display preference of the `DockingManager` and is not stored in the layout file.
+
+### Preview Tab
+
+The preview tab shows a document the user is only looking at, as in Visual Studio: opening the next
+preview replaces it instead of adding another tab. Mark the content when you add it, or later:
+
+```csharp
+documentPane.Children.Add(new LayoutDocument { Title = "File.cs", Content = view, IsPreview = true });
+```
+
+- A layout has one preview at most. The content that becomes the preview, or is added as one
+  (alone, or in a pane that joins the layout),
+  takes the place of the current one, which is closed as the user would close it: with the
+  `CloseCommand` of its layout item, so a command of your own runs. A preview that stays open
+  (`CanClose` is off, or closing was cancelled) becomes an ordinary tab.
+- The preview is the last tab of its `LayoutDocumentPane`. The tab panel shows it at the far end
+  and never hides it when the tabs overflow.
+- Clearing `IsPreview` keeps the tab open where it is; so does **Keep Tab Open**
+  (`LayoutItem.KeepOpenCommand`) from the context menu. Pinning the tab keeps it open too: a
+  content is never pinned and the preview at once.
+- `IsPreview` is not stored in the layout file, so a restored layout has no preview.
+- The built-in default and the VS2013 theme show a keep-open button and an italic title on the
+  preview tab; every theme offers the context menu entry.
 
 ### Events
 

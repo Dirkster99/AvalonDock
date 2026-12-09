@@ -17,6 +17,12 @@ namespace AvalonDock.Layout
 		private readonly ChildCollection _children;
 		private bool _isVisible = true;
 
+		[NonSerialized]
+		private int _childrenNotifications;
+
+		[NonSerialized]
+		private List<Action> _actionsAfterChildrenNotification;
+
 		/// <summary>
 		/// Initializes a new instance of the <see cref="LayoutGroup{T}"/> class.
 		/// </summary>
@@ -85,6 +91,44 @@ namespace AvalonDock.Layout
 		protected virtual int CoerceChildIndex(int index, T child) => index;
 
 		/// <summary>
+		/// Called after a child was inserted into <see cref="Children"/> and the change was announced,
+		/// so the collection may be changed again.
+		/// </summary>
+		/// <param name="child">The inserted child.</param>
+		protected virtual void OnChildInserted(T child)
+		{
+		}
+
+		/// <inheritdoc/>
+		internal override bool IsAnnouncingChildren => _childrenNotifications > 0;
+
+		/// <summary>
+		/// Keeps an action until the change of <see cref="Children"/> has been announced. The collection
+		/// refuses a change made by one of the listeners it is announcing a change to.
+		/// </summary>
+		/// <param name="action">The action to run.</param>
+		internal override void RunAfterChildrenAnnouncement(Action action)
+		{
+			if (_childrenNotifications == 0)
+			{
+				action();
+				return;
+			}
+
+			(_actionsAfterChildrenNotification ?? (_actionsAfterChildrenNotification = new List<Action>())).Add(action);
+		}
+
+		private void RunActionsAfterChildrenNotification()
+		{
+			while (_childrenNotifications == 0 && _actionsAfterChildrenNotification != null && _actionsAfterChildrenNotification.Count > 0)
+			{
+				var action = _actionsAfterChildrenNotification[0];
+				_actionsAfterChildrenNotification.RemoveAt(0);
+				action();
+			}
+		}
+
+		/// <summary>
 		/// Removes the child at.
 		/// </summary>
 		/// <param name="childIndex">The child index.</param>
@@ -135,7 +179,10 @@ namespace AvalonDock.Layout
 			{
 				var index = _children.IndexOf(oldT);
 				_children.Insert(index, newT);
-				_children.RemoveAt(index + 1);
+
+				// Not by index: the group may have placed the new child elsewhere (a pinned or a preview
+				// document), and a new preview has closed the old child already when that was the preview.
+				_children.Remove(oldT);
 			}
 		}
 
@@ -244,7 +291,40 @@ namespace AvalonDock.Layout
 
 			/// <inheritdoc/>
 			protected override void InsertItem(int index, T item)
-				=> base.InsertItem(_owner.CoerceChildIndex(index, item), item);
+			{
+				base.InsertItem(_owner.CoerceChildIndex(index, item), item);
+				_owner.OnChildInserted(item);
+			}
+
+			/// <inheritdoc/>
+			protected override void SetItem(int index, T item)
+			{
+				base.SetItem(index, item);
+
+				// A replacement follows the rules of an insertion: the group may want the new child
+				// elsewhere, and hears about it once it is in place.
+				// A listener may have moved the new child already, or taken it out again.
+				index = IndexOf(item);
+				if (index < 0) return;
+				Move(index, index);
+				_owner.OnChildInserted(item);
+			}
+
+			/// <inheritdoc/>
+			protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
+			{
+				_owner._childrenNotifications++;
+				try
+				{
+					base.OnCollectionChanged(e);
+				}
+				finally
+				{
+					_owner._childrenNotifications--;
+				}
+
+				_owner.RunActionsAfterChildrenNotification();
+			}
 
 			/// <inheritdoc/>
 			protected override void MoveItem(int oldIndex, int newIndex)

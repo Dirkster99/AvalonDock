@@ -467,9 +467,76 @@ namespace AvalonDock.Layout
 			set
 			{
 				if (_isPinned == value) return;
+
+				// Pinning keeps a preview tab open: it stops being the preview before it moves.
+				if (value) IsPreview = false;
 				_isPinned = value;
-				(Parent as LayoutDocumentPane)?.MoveToPinBoundary(this);
+				RunWhenParentCanChange(() => (Parent as LayoutDocumentPane)?.MoveToPinBoundary(this));
 				RaisePropertyChanged(nameof(IsPinned));
+			}
+		}
+
+		private bool _isPreview;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether this content is the preview. The preview keeps its
+		/// tab behind the other tabs of its <see cref="LayoutDocumentPane"/>, where the tab panel shows
+		/// it at the far end, and a layout has one preview at most: the next content that becomes the
+		/// preview takes the place of the current one, which is closed. Clear the value, or pin the
+		/// content, to keep it open as an ordinary tab. The value is not stored in a layout file.
+		/// </summary>
+		public bool IsPreview
+		{
+			get => _isPreview;
+			set
+			{
+				if (_isPreview == value) return;
+
+				// A pinned tab is kept open on purpose, so it is unpinned rather than left in both states.
+				if (value) IsPinned = false;
+				_isPreview = value;
+				if (value)
+				{
+					// A LayoutItemContainerStyle can set the value while the pane is still announcing that
+					// this content was added: the other preview is closed and this one moved after that.
+					RunWhenParentCanChange(() =>
+					{
+						if (!_isPreview) return;
+						ReplaceOtherPreviews();
+						(Parent as LayoutDocumentPane)?.MoveToEnd(this);
+					});
+				}
+
+				(Parent as LayoutDocumentPane)?.OnPreviewChildChanged();
+				RaisePropertyChanged(nameof(IsPreview));
+			}
+		}
+
+		private void RunWhenParentCanChange(Action action)
+		{
+			if (Parent is LayoutDocumentPane pane) pane.RunWhenChildrenCanChange(action);
+			else action();
+		}
+
+		/// <summary>
+		/// Closes the other previews of this content's layout, because this content is taking their
+		/// place. They are closed as the user would close them: not at all when
+		/// <see cref="CanClose"/> is off, and with the close command of their layout item, which an
+		/// application may have replaced. A preview that stays open becomes an ordinary tab.
+		/// </summary>
+		internal void ReplaceOtherPreviews()
+		{
+			if (!(Root is LayoutRoot layoutRoot)) return;
+			foreach (var other in layoutRoot.Descendents().OfType<LayoutContent>().Where(c => c.IsPreview && !ReferenceEquals(c, this)).ToArray())
+			{
+				if (other.CanClose)
+				{
+					var closeCommand = layoutRoot.Manager?.GetLayoutItemFromModel(other)?.CloseCommand;
+					if (closeCommand == null) other.Close();
+					else if (closeCommand.CanExecute(null)) closeCommand.Execute(null);
+				}
+
+				if (other.Parent != null) other.IsPreview = false;
 			}
 		}
 

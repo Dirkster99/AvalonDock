@@ -118,7 +118,7 @@ namespace AvalonDock.Layout
 		/// <summary>
 		/// Gets the number of pinned children. Pinned children are kept in front of the others.
 		/// </summary>
-		public int PinnedChildrenCount => CountPinnedChildren(null);
+		public int PinnedChildrenCount => Children.Count(c => c.IsPinned);
 
 		/// <summary>
 		/// Moves a child whose <see cref="LayoutContent.IsPinned"/> just changed to the boundary between
@@ -130,36 +130,70 @@ namespace AvalonDock.Layout
 		{
 			var index = Children.IndexOf(child);
 
-			// The far end of the child's own side, which CoerceChildIndex stops at the boundary. Coerced
-			// here because MoveChild does nothing when it is asked for the index the child is at.
-			if (index >= 0) MoveChild(index, CoerceChildIndex(child.IsPinned ? Children.Count - 1 : 0, child));
+			// The far end of the child's own side, which CoerceChildIndex stops at the boundary. Moved
+			// through the collection: the pane finds its selected child again when the move is announced,
+			// and MoveChild would shift the selected index a second time.
+			if (index >= 0) Children.Move(index, child.IsPinned ? Children.Count - 1 : 0);
 
 			// Raised even when the child stays where it is: the tab panel shows the pinned tabs apart.
 			RaisePropertyChanged(nameof(PinnedChildrenCount));
+		}
+
+		/// <summary>
+		/// Gets the child that is the preview, if this pane holds it.
+		/// </summary>
+		public LayoutContent PreviewChild => Children.FirstOrDefault(c => c.IsPreview);
+
+		/// <summary>
+		/// Announces that <see cref="LayoutContent.IsPreview"/> of a child changed. The tab panel shows
+		/// the preview tab apart, also when the child stays where it is.
+		/// </summary>
+		internal void OnPreviewChildChanged() => RaisePropertyChanged(nameof(PreviewChild));
+
+		/// <summary>
+		/// Moves a child that just became the preview behind the other children.
+		/// </summary>
+		/// <param name="child">The child to move.</param>
+		internal void MoveToEnd(LayoutContent child)
+		{
+			var index = Children.IndexOf(child);
+			if (index >= 0) Children.Move(index, Children.Count - 1);
 		}
 
 		/// <inheritdoc/>
 		protected override int CoerceChildIndex(int index, LayoutContent child)
 		{
 			if (child == null) return index;
-			var pinnedOthers = CountPinnedChildren(child);
 
-			// Without pinned children nothing is constrained, and an invalid index still fails as before.
-			if (pinnedOthers == 0 && !child.IsPinned) return index;
-
-			// An unpinned child may not go in front of the pinned ones, a pinned child not behind them.
-			return child.IsPinned ? Math.Min(index, pinnedOthers) : Math.Max(index, pinnedOthers);
-		}
-
-		private int CountPinnedChildren(LayoutContent except)
-		{
-			var count = 0;
-			foreach (var child in Children)
+			// The index counts the other children, for an insertion as for a move.
+			int others = 0, pinnedOthers = 0, previewOthers = 0;
+			foreach (var other in Children)
 			{
-				if (child.IsPinned && !ReferenceEquals(child, except)) count++;
+				if (ReferenceEquals(other, child)) continue;
+				others++;
+				if (other.IsPinned) pinnedOthers++;
+				else if (other.IsPreview) previewOthers++;
 			}
 
-			return count;
+			// The preview is the last child.
+			if (child.IsPreview) return others;
+
+			// Without pinned or preview children nothing is constrained, and an invalid index still fails as before.
+			if (pinnedOthers == 0 && previewOthers == 0 && !child.IsPinned) return index;
+
+			// An unpinned child may not go in front of the pinned ones, a pinned child not behind them,
+			// and neither behind the preview.
+			var coerced = child.IsPinned ? Math.Min(index, pinnedOthers) : Math.Max(index, pinnedOthers);
+			return Math.Min(coerced, others - previewOthers);
+		}
+
+		/// <inheritdoc/>
+		protected override void OnChildInserted(LayoutContent child)
+		{
+			// The layout has one preview: a preview added from outside takes the place of the current one.
+			// The current one is closed after the insertion, so a pane that held nothing else is not
+			// collected as empty in between.
+			if (child != null && child.IsPreview) child.ReplaceOtherPreviews();
 		}
 
 		/// <inheritdoc/>
@@ -192,6 +226,9 @@ namespace AvalonDock.Layout
 			RaisePropertyChanged(nameof(IsDirectlyHostedInFloatingWindow));
 			base.OnChildrenCollectionChanged();
 			RaisePropertyChanged(nameof(ChildrenSorted));
+
+			// The preview may have come or gone with the change.
+			RaisePropertyChanged(nameof(PreviewChild));
 		}
 
 		/// <summary>
