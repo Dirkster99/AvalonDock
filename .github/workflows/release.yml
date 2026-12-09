@@ -137,6 +137,7 @@ jobs:
             "source/Components/AvalonDock/AvalonDock.LibreWPF.csproj"
             "source/Components/AvalonDock.Themes.VS/AvalonDock.Themes.VS.LibreWPF.csproj"
             "source/Components/AvalonDock.Themes.VS2013/AvalonDock.Themes.VS2013.LibreWPF.csproj"
+            "source/Components/AvalonDock.Themes.Arc/AvalonDock.Themes.Arc.LibreWPF.csproj"
           )
 
           for project in "${projects[@]}"; do
@@ -151,6 +152,7 @@ jobs:
             "source/Components/AvalonDock/AvalonDock.LibreWPF.csproj"
             "source/Components/AvalonDock.Themes.VS/AvalonDock.Themes.VS.LibreWPF.csproj"
             "source/Components/AvalonDock.Themes.VS2013/AvalonDock.Themes.VS2013.LibreWPF.csproj"
+            "source/Components/AvalonDock.Themes.Arc/AvalonDock.Themes.Arc.LibreWPF.csproj"
           )
 
           for project in "${projects[@]}"; do
@@ -218,6 +220,7 @@ jobs:
             "Dirkster.AvalonDock.LibreWPF"
             "Dirkster.AvalonDock.Themes.VS.LibreWPF"
             "Dirkster.AvalonDock.Themes.VS2013.LibreWPF"
+            "Dirkster.AvalonDock.Themes.Arc.LibreWPF"
           )
 
           for package in "${packages[@]}"; do

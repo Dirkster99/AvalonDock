@@ -8,7 +8,7 @@
 
 Support this project with a :star: — report an issue, or even better, place a pull request :mailbox: :blush:
 
-AvalonDock is a WPF Document and Tool Window layout container that is used to arrange documents and tool windows in similar ways to many well known IDEs, such as Visual Studio, Eclipse, JetBrains Rider, and more. **Version 5.0** introduces first-class MVVM support, dependency injection integration, and a modular package architecture.
+AvalonDock is a WPF Document and Tool Window layout container that is used to arrange documents and tool windows in similar ways to many well known IDEs, such as Visual Studio, Eclipse, JetBrains Rider, and more. **Version 5.0** introduces first-class MVVM support, dependency injection integration, and a modular package architecture. With the [LibreWPF packages](#librewpf-cross-platform), AvalonDock also runs on **macOS and Linux**.
 
 AvalonDock is used by [many open source and commercial projects](https://github.com/search?p=4&q=%22dirkster.avalondock%22&type=Code), including:
 
@@ -57,6 +57,22 @@ Be sure to check out the [Wiki](https://github.com/Dirkster99/AvalonDock/wiki) a
 | [Dirkster.AvalonDock.Themes.VS2010](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS2010) | [![NuGet](https://img.shields.io/nuget/dt/Dirkster.AvalonDock.Themes.VS2010.svg)](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS2010) | Visual Studio 2010 theme (Legacy) |
 | [Dirkster.AvalonDock.Themes.VS2013](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS2013) | [![NuGet](https://img.shields.io/nuget/dt/Dirkster.AvalonDock.Themes.VS2013.svg)](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS2013) | Visual Studio 2013 theme (Legacy) |
 
+### LibreWPF (cross-platform)
+
+Builds of AvalonDock for [LibreWPF](https://www.nuget.org/packages/LibreWPF.Sdk), a portable WPF implementation that runs on
+**Windows, macOS and Linux**. They are built from the same sources as the WPF packages and released with them.
+Use them instead of the WPF packages of the same name (without the `.LibreWPF` suffix).
+`Core`, the serializers, `Mvvm*` and `DependencyInjection` are `netstandard2.0` and work with both lines.
+
+| Package | Downloads | Description |
+|:--------|:----------|:------------|
+| [Dirkster.AvalonDock.LibreWPF](http://nuget.org/packages/Dirkster.AvalonDock.LibreWPF) | [![NuGet](https://img.shields.io/nuget/dt/Dirkster.AvalonDock.LibreWPF.svg)](http://nuget.org/packages/Dirkster.AvalonDock.LibreWPF) | Docking framework for LibreWPF (`net10.0-windows`) |
+| [Dirkster.AvalonDock.Themes.Arc.LibreWPF](http://nuget.org/packages/Dirkster.AvalonDock.Themes.Arc.LibreWPF) | [![NuGet](https://img.shields.io/nuget/dt/Dirkster.AvalonDock.Themes.Arc.LibreWPF.svg)](http://nuget.org/packages/Dirkster.AvalonDock.Themes.Arc.LibreWPF) | Arc theme for LibreWPF |
+| [Dirkster.AvalonDock.Themes.VS.LibreWPF](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS.LibreWPF) | [![NuGet](https://img.shields.io/nuget/dt/Dirkster.AvalonDock.Themes.VS.LibreWPF.svg)](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS.LibreWPF) | Visual Studio Themes (2015, 2022) for LibreWPF |
+| [Dirkster.AvalonDock.Themes.VS2013.LibreWPF](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS2013.LibreWPF) | [![NuGet](https://img.shields.io/nuget/dt/Dirkster.AvalonDock.Themes.VS2013.LibreWPF.svg)](http://nuget.org/packages/Dirkster.AvalonDock.Themes.VS2013.LibreWPF) | Visual Studio 2013 theme for LibreWPF |
+
+See [docs/librewpf.md](docs/librewpf.md) for the design of the LibreWPF line, its tests and known gaps.
+
 ---
 
 ## Quick Start
@@ -69,6 +85,14 @@ dotnet add package Dirkster.AvalonDock.Mvvm
 dotnet add package Dirkster.AvalonDock.Mvvm.CommunityToolkit  # optional, for [ObservableProperty] support
 dotnet add package Dirkster.AvalonDock.DependencyInjection
 dotnet add package Dirkster.AvalonDock.Themes.Arc
+```
+
+For a cross-platform LibreWPF application (project `Sdk="LibreWPF.Sdk"`, .NET 10 SDK):
+
+```bash
+dotnet add package Dirkster.AvalonDock.LibreWPF
+dotnet add package Dirkster.AvalonDock.Themes.Arc.LibreWPF
+dotnet add package Dirkster.AvalonDock.Mvvm        # shared packages work unchanged
 ```
 
 ---
@@ -392,6 +416,7 @@ Version 5.0.0 includes several breaking changes. See the full [Breaking Changes]
 - **.NET 9.0** (`net9.0-windows`)
 - **.NET 10.0** (`net10.0-windows`)
 - **.NET 11.0** (`net11.0-windows`)
+- **LibreWPF** (`net10.0-windows` with `LibreWPF.Sdk`, runs on Windows, macOS and Linux) via the `*.LibreWPF` packages
 
 ---
 
@@ -407,6 +432,9 @@ See [docs/librewpf.md](docs/librewpf.md).
 dotnet restore source/AvalonDock.sln
 dotnet build source/AvalonDock.sln --configuration Release --no-restore
 dotnet test source/AvalonDock.sln --configuration Release --no-restore -m:1
+
+# LibreWPF line (any OS)
+dotnet build source/AvalonDock.LibreWPF.sln --configuration Debug
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
