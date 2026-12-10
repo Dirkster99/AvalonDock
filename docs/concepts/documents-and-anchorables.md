@@ -176,6 +176,9 @@ documentPane.Children.Add(new LayoutDocument { Title = "File.cs", Content = view
 - `IsPreview` is not stored in the layout file, so a restored layout has no preview.
 - Every built-in theme shows a keep-open button and an italic title on the preview tab and offers
   the context menu entry.
+- The VS2013 themes also paint the preview tab in the colors Visual Studio gives its provisional
+  tab (purple in the light and the dark theme), taken from the `.vstheme` file of each theme. A custom VS2013 palette
+  sets them through the `DocumentWellPreviewTab*` keys of `ResourceKeys`.
 
 ### Tab Color
 

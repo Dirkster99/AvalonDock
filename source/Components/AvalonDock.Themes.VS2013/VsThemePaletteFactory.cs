@@ -130,6 +130,38 @@ namespace AvalonDock.Themes
 			d[ResourceKeys.DocumentWellTabButtonUnselectedTabHoveredButtonPressedBorder] = Brush("FileTabButtonDownInactiveBorder");
 			d[ResourceKeys.DocumentWellTabButtonUnselectedTabHoveredButtonPressedGlyph] = Brush("FileTabButtonDownInactiveGlyph");
 
+			// Document Well : Preview Tab (FileTabProvisional* in the .vstheme)
+			d[ResourceKeys.DocumentWellPreviewTabSelectedActiveBackground] = Brush("FileTabProvisionalSelectedActive");
+			d[ResourceKeys.DocumentWellPreviewTabSelectedActiveText] = Brush("FileTabProvisionalSelectedActiveForeground");
+			d[ResourceKeys.DocumentWellPreviewTabSelectedInactiveBackground] = Brush("FileTabProvisionalSelectedInactive");
+			d[ResourceKeys.DocumentWellPreviewTabSelectedInactiveText] = Brush("FileTabProvisionalSelectedInactiveForeground");
+			d[ResourceKeys.DocumentWellPreviewTabUnselectedBackground] = Brush("FileTabProvisionalInactive");
+			d[ResourceKeys.DocumentWellPreviewTabUnselectedText] = Brush("FileTabProvisionalInactiveForeground");
+			d[ResourceKeys.DocumentWellPreviewTabUnselectedHoveredBackground] = Brush("FileTabProvisionalHover");
+			d[ResourceKeys.DocumentWellPreviewTabUnselectedHoveredText] = Brush("FileTabProvisionalHoverForeground");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveGlyph] = Brush("FileTabButtonProvisionalSelectedActiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveGlyph] = Brush("FileTabButtonProvisionalSelectedInactiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedGlyph] = Brush("FileTabButtonProvisionalInactiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredGlyph] = Brush("FileTabButtonProvisionalHoverGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBackground] = Brush("FileTabButtonProvisionalHoverSelectedActive");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredBorder] = Brush("FileTabButtonProvisionalHoverSelectedActiveBorder");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedActiveHoveredGlyph] = Brush("FileTabButtonProvisionalHoverSelectedActiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBackground] = Brush("FileTabButtonProvisionalDownSelectedActive");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedBorder] = Brush("FileTabButtonProvisionalDownSelectedActiveBorder");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedActivePressedGlyph] = Brush("FileTabButtonProvisionalDownSelectedActiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBackground] = Brush("FileTabButtonProvisionalHoverSelectedInactive");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredBorder] = Brush("FileTabButtonProvisionalHoverSelectedInactiveBorder");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedInactiveHoveredGlyph] = Brush("FileTabButtonProvisionalHoverSelectedInactiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBackground] = Brush("FileTabButtonProvisionalDownSelectedInactive");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedBorder] = Brush("FileTabButtonProvisionalDownSelectedInactiveBorder");
+			d[ResourceKeys.DocumentWellPreviewTabButtonSelectedInactivePressedGlyph] = Brush("FileTabButtonProvisionalDownSelectedInactiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBackground] = Brush("FileTabButtonProvisionalHoverInactive");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredBorder] = Brush("FileTabButtonProvisionalHoverInactiveBorder");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonHoveredGlyph] = Brush("FileTabButtonProvisionalHoverInactiveGlyph");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBackground] = Brush("FileTabButtonProvisionalDownInactive");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedBorder] = Brush("FileTabButtonProvisionalDownInactiveBorder");
+			d[ResourceKeys.DocumentWellPreviewTabButtonUnselectedTabHoveredButtonPressedGlyph] = Brush("FileTabButtonProvisionalDownInactiveGlyph");
+
 			// Tool window captions
 			d[ResourceKeys.ToolWindowCaptionActiveBackground] = Brush("TitleBarActiveBorder");
 			d[ResourceKeys.ToolWindowCaptionActiveGrip] = Brush("TitleBarDragHandleActive");
