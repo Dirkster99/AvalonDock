@@ -229,6 +229,7 @@
 								Grid.RowSpan="2"
 								Grid.Column="0"
 								TabsPlacement="{Binding Model.Root.Manager.DocumentTabsPlacement, RelativeSource={RelativeSource TemplatedParent}}"
+								GroupHeaderForeground="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabUnselectedText}}"
 								WrapTabs="{Binding Model.Root.Manager.DocumentTabsWrap, RelativeSource={RelativeSource TemplatedParent}}"
 								Margin="0"
 								IsItemsHost="true"
