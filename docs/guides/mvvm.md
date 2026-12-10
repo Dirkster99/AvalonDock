@@ -55,7 +55,7 @@ In v5, the layout tree is built automatically from registered `IToolbox` instanc
 | Class | Use For | Key Properties |
 |:------|:--------|:---------------|
 | `ToolboxBase` | Tool panels (Explorer, Output, etc.) | `Zone`, `Icon`, `IsOpenByDefault`, `ToolTipText` |
-| `DockableBase` | Abstract base for all dockables | `CanClose`, `CanFloat`, `CanDrag`, `IsActive` |
+| `DockableBase` | Abstract base for all dockables | `CanClose`, `CanFloat`, `CanDrag`, `IsActive`, `TabColor` |
 
 **`AvalonDock.Mvvm.CommunityToolkit`** (for `[ObservableProperty]` / `[RelayCommand]` support):
 
@@ -225,6 +225,31 @@ A `DockingManager` bound through `DockLayout` applies them when the layout is bo
 later change. With `AvalonDock.DependencyInjection` you can set them at registration instead — see
 [Dependency Injection]({{ site.baseurl }}{% link guides/dependency-injection.md %}). For what each switch turns off, see
 [Floating Windows]({{ site.baseurl }}{% link concepts/floating-windows.md %}).
+
+### Document Tab Color
+
+{: .new }
+> New in v5.0.0
+
+`DockableBase` and `ObservableDockableBase` carry a `TabColor`, the view model side of
+[Tab Color]({{ site.baseurl }}{% link concepts/documents-and-anchorables.md %}#tab-color). The view
+models do not reference WPF, so the color is text: anything WPF's `BrushConverter` reads, such as
+`"#4682B4"`, `"#804682B4"` or `"SteelBlue"`.
+
+```csharp
+var tab = new EditorTab { TabColor = "SteelBlue" };   // e.g. one color per project
+dockService.OpenDocument(tab);
+tab.TabColor = null;                                  // Unmark the tab again
+```
+
+- The docking manager binds the tab to the view model's `TabColor` by default, both through `DockLayout`
+  and through the classic `DocumentsSource`; no `LayoutItemContainerStyle` setter is needed. A
+  `TabColor` the style does set wins over the view model.
+- `null`, empty or text that is not a color leaves the tab unmarked.
+- The value is not stored with the layout, like `LayoutContent.TabColor`.
+- A view model of your own that does not derive from the base classes implements
+  `AvalonDock.Core.ITabColored` and raises `PropertyChanged` for `TabColor`. To bind some other
+  color text in a style, use `AvalonDock.Converters.TabColorTextToBrushConverter`.
 
 ---
 

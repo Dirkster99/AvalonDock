@@ -10,7 +10,7 @@ namespace AvalonDock.Mvvm.CommunityToolkit
 	/// <c>[RelayCommand]</c> source generators in derived classes.
 	/// </summary>
 	[DataContract]
-	public abstract class ObservableDockableBase : ObservableObject, IDockable
+	public abstract class ObservableDockableBase : ObservableObject, IDockable, ITabColored
 	{
 		private string _id = string.Empty;
 		private string _title = string.Empty;
@@ -24,6 +24,7 @@ namespace AvalonDock.Mvvm.CommunityToolkit
 		private bool _canDrop = true;
 		private bool _isModified;
 		private bool _isActive;
+		private string? _tabColor;
 		private DockState _dockState = DockState.Docked;
 
 		/// <summary>
@@ -144,6 +145,18 @@ namespace AvalonDock.Mvvm.CommunityToolkit
 		{
 			get => _isActive;
 			set => SetProperty(ref _isActive, value);
+		}
+
+		/// <summary>
+		/// Gets or sets the color that marks the document tab of the dockable, as color text such as
+		/// <c>"#4682B4"</c> or <c>"SteelBlue"</c>, or <see langword="null"/> for none.
+		/// Not stored with the layout.
+		/// </summary>
+		[IgnoreDataMember]
+		public string? TabColor
+		{
+			get => _tabColor;
+			set => SetProperty(ref _tabColor, value);
 		}
 
 		/// <summary>

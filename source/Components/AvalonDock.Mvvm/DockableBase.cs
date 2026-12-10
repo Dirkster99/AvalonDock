@@ -12,7 +12,7 @@ namespace AvalonDock.Mvvm
 	/// Properties decorated with [DataMember] are serialized; [IgnoreDataMember] are runtime-only.
 	/// </summary>
 	[DataContract]
-	public abstract class DockableBase : INotifyPropertyChanged, IDockable
+	public abstract class DockableBase : INotifyPropertyChanged, IDockable, ITabColored
 	{
 		private string _id = string.Empty;
 		private string _title = string.Empty;
@@ -26,6 +26,7 @@ namespace AvalonDock.Mvvm
 		private bool _canDrop = true;
 		private bool _isModified;
 		private bool _isActive;
+		private string? _tabColor;
 		private DockState _dockState = DockState.Docked;
 
 		/// <inheritdoc/>
@@ -149,6 +150,18 @@ namespace AvalonDock.Mvvm
 		{
 			get => _isActive;
 			set => SetProperty(ref _isActive, value);
+		}
+
+		/// <summary>
+		/// Gets or sets the color that marks the document tab of the dockable, as color text such as
+		/// <c>"#4682B4"</c> or <c>"SteelBlue"</c>, or <see langword="null"/> for none.
+		/// Not stored with the layout.
+		/// </summary>
+		[IgnoreDataMember]
+		public string? TabColor
+		{
+			get => _tabColor;
+			set => SetProperty(ref _tabColor, value);
 		}
 
 		/// <summary>

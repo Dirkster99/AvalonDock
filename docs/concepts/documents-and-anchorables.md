@@ -198,6 +198,8 @@ document.TabColor = Brushes.SteelBlue;
 - AvalonDock only draws the color: which tab gets which color is up to the host. `null`, the
   default, leaves the tab as it is.
 - `TabColor` is not stored in the layout file.
+- With `AvalonDock.Mvvm`, set `TabColor` on the view model instead, as color text; see
+  [MVVM Integration]({{ site.baseurl }}{% link guides/mvvm.md %}#document-tab-color).
 
 ### Events
 
