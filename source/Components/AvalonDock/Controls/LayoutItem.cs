@@ -612,10 +612,10 @@ namespace AvalonDock.Controls
 				new FrameworkPropertyMetadata(null, OnTabColorChanged));
 
 		/// <summary>
-		/// Gets or sets the color that marks the content's document tab, see <see cref="LayoutContent.TabColor"/>.
+		/// Gets or sets the color that marks the content's tab, see <see cref="LayoutContent.TabColor"/>.
 		/// </summary>
 		[Bindable(true)]
-		[Description("Gets/sets the color that marks the content's document tab.")]
+		[Description("Gets/sets the color that marks the content's tab.")]
 		[Category("Other")]
 		public Brush TabColor
 		{

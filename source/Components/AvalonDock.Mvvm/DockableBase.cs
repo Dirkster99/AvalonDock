@@ -153,7 +153,7 @@ namespace AvalonDock.Mvvm
 		}
 
 		/// <summary>
-		/// Gets or sets the color that marks the document tab of the dockable, as color text such as
+		/// Gets or sets the color that marks the tab of the dockable, as color text such as
 		/// <c>"#4682B4"</c> or <c>"SteelBlue"</c>, or <see langword="null"/> for none.
 		/// Not stored with the layout.
 		/// </summary>
