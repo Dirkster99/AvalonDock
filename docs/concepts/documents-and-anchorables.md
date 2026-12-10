@@ -201,7 +201,8 @@ A list of tabs on a side can be put in an order of its own, as Visual Studio's v
   documents and a layout file use. A selected tab that would not fit is therefore not moved to
   the front; the list starts further down instead.
 - The headers are drawn by `DocumentPaneTabPanel`, so a theme needs no template for them; it can
-  set the panel's `GroupHeaderForeground`.
+  set the panel's `GroupHeaderForeground`. For screen readers each tab of a group has the name of
+  the group as its `AutomationProperties.HelpText`, unless the tab already has a help text.
 
 Both settings are ignored while the tabs are above the documents, and neither they nor `TabGroup`
 are stored in the layout file.

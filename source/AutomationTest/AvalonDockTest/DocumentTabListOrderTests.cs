@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -197,6 +199,46 @@ namespace AvalonDockTest
 		}
 
 		[Test]
+		public void Grouped_ASkippedHeader_DoesNotHideASelectedTabThatFits()
+		{
+			var panel = CreatePanel("A", out var pane);
+			Document(pane, 'A').TabGroup = "App";
+			panel.GroupList = true;
+			pane.SelectedContentIndex = 0;
+			Layout(panel);
+			Assert.That(panel.ListGroupHeaders.Single().Value.Height, Is.GreaterThan(TabHeight), "The header must be the row that does not fit.");
+
+			Layout(panel, TabHeight);
+
+			Assert.That(Shown(panel), Is.EqualTo("A"));
+			Assert.That(panel.ListGroupHeaders, Is.Empty);
+		}
+
+		[Test]
+		public void Grouped_AutomationReportsTheGroupOfATab()
+		{
+			var panel = CreatePanel("ABCDE", out var pane);
+			foreach (var title in "ABDE") Document(pane, title).TabGroup = "App";
+			Document(pane, 'A').IsPinned = true;
+			Document(pane, 'E').IsPreview = true;
+			AutomationProperties.SetHelpText(Tab(panel, 'D'), "Host");
+			panel.GroupList = true;
+
+			Layout(panel);
+
+			// Pinned tabs and the preview tab are outside the groups, and a text of the host stays.
+			Assert.That(HelpTexts(panel, "ABCDE"), Is.EqualTo(new[] { string.Empty, "App", string.Empty, "Host", string.Empty }));
+
+			Document(pane, 'B').TabGroup = "Tests";
+			Layout(panel);
+			Assert.That(HelpTexts(panel, "B"), Is.EqualTo(new[] { "Tests" }));
+
+			panel.TabsPlacement = Dock.Top;
+			Layout(panel);
+			Assert.That(HelpTexts(panel, "BD"), Is.EqualTo(new[] { string.Empty, "Host" }));
+		}
+
+		[Test]
 		public void ThePanel_FollowsTheDockingManager_And_TheLayoutItemItsContent()
 		{
 			var taskResult = WindowHelpers.CreateInvisibleWindowAsync<InheritedPropertyTestWindow>();
@@ -227,6 +269,10 @@ namespace AvalonDockTest
 				window.Close();
 			}
 		}
+
+		/// <summary>The help texts UI Automation reports for the tabs with <paramref name="titles"/>.</summary>
+		private static string[] HelpTexts(DocumentPaneTabPanel panel, string titles) =>
+			titles.Select(title => UIElementAutomationPeer.CreatePeerForElement(Tab(panel, title)).GetHelpText()).ToArray();
 
 		private static TabItem Tab(DocumentPaneTabPanel panel, char title) =>
 			panel.Children.OfType<TabItem>().Single(tab => ((LayoutContent)tab.Content).Title == title.ToString());

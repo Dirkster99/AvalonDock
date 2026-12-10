@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
@@ -193,6 +194,7 @@ namespace AvalonDock.Controls
 		protected override Size MeasureOverride(Size availableSize)
 		{
 			ApplyTabWidthLimits();
+			DescribeTabGroups();
 
 			if (IsTabList)
 				return MeasureTabList(availableSize);
@@ -523,6 +525,46 @@ namespace AvalonDock.Controls
 			return true;
 		}
 
+		// The group the panel gave a tab as its help text, kept to tell it from a text of the host.
+		private static readonly DependencyProperty GroupHelpTextProperty = DependencyProperty.RegisterAttached("GroupHelpText", typeof(string), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null));
+
+		/// <summary>
+		/// The group headers are drawn and have no element of their own, so assistive technology learns the
+		/// group of a tab from the tab: the name is its help text, unless the host or a style gave it one.
+		/// </summary>
+		private void DescribeTabGroups()
+		{
+			foreach (UIElement child in Children)
+			{
+				if (!(child is FrameworkElement tab)) continue;
+
+				var content = ContentOf(tab);
+				var group = IsTabList && GroupList && content != null && !content.IsPinned && !content.IsPreview && !string.IsNullOrEmpty(content.TabGroup)
+					? content.TabGroup
+					: null;
+				var given = (string)tab.GetValue(GroupHelpTextProperty);
+				if (given != null && !Equals(tab.ReadLocalValue(AutomationProperties.HelpTextProperty), given))
+				{
+					// The host has set a text of its own since.
+					tab.ClearValue(GroupHelpTextProperty);
+					given = null;
+				}
+
+				if (group == given) continue;
+				if (group == null)
+				{
+					tab.ClearValue(AutomationProperties.HelpTextProperty);
+					tab.ClearValue(GroupHelpTextProperty);
+				}
+				else if (given != null || DependencyPropertyHelper.GetValueSource(tab, AutomationProperties.HelpTextProperty).BaseValueSource == BaseValueSource.Default)
+				{
+					tab.SetValue(AutomationProperties.HelpTextProperty, group);
+					tab.SetValue(GroupHelpTextProperty, group);
+				}
+			}
+		}
+
 		private void FollowListKeys()
 		{
 			foreach (UIElement child in Children)
@@ -604,7 +646,8 @@ namespace AvalonDock.Controls
 			for (var i = 0; i < rows.Count; i++)
 			{
 				var tab = rows[i].Value;
-				full = full || offset + heights[i] > tabsHeight;
+				// Rows above the first one take no space, so they cannot fill the list either.
+				if (i >= first) full = full || offset + heights[i] > tabsHeight;
 				if (i < first || full)
 				{
 					if (tab != null) tab.Visibility = Visibility.Hidden;
