@@ -4,6 +4,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Media;
 using AvalonDock.Layout;
 
 namespace AvalonDock.Controls
@@ -74,6 +76,64 @@ namespace AvalonDock.Controls
 			set => SetValue(TabsPlacementProperty, value);
 		}
 
+		/// <summary><see cref="ListSort"/> dependency property.</summary>
+		public static readonly DependencyProperty ListSortProperty = DependencyProperty.Register(nameof(ListSort), typeof(DocumentTabListSort), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(DocumentTabListSort.None, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets the order of the tabs in a list on a side. Unless a value is set, it follows
+		/// <see cref="DockingManager.DocumentTabListSort"/>.
+		/// </summary>
+		public DocumentTabListSort ListSort
+		{
+			get => (DocumentTabListSort)GetValue(ListSortProperty);
+			set => SetValue(ListSortProperty, value);
+		}
+
+		/// <summary><see cref="GroupList"/> dependency property.</summary>
+		public static readonly DependencyProperty GroupListProperty = DependencyProperty.Register(nameof(GroupList), typeof(bool), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the tabs in a list on a side are grouped by
+		/// <see cref="LayoutContent.TabGroup"/>. Unless a value is set, it follows <see cref="DockingManager.GroupDocumentTabList"/>.
+		/// </summary>
+		public bool GroupList
+		{
+			get => (bool)GetValue(GroupListProperty);
+			set => SetValue(GroupListProperty, value);
+		}
+
+		/// <summary><see cref="GroupHeaderForeground"/> dependency property.</summary>
+		public static readonly DependencyProperty GroupHeaderForegroundProperty = DependencyProperty.Register(nameof(GroupHeaderForeground), typeof(Brush), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+		/// <summary>
+		/// Gets or sets the brush of the group headers the panel draws in a grouped list (<see cref="GroupList"/>).
+		/// Without a value the headers use the text color the panel inherits.
+		/// </summary>
+		public Brush GroupHeaderForeground
+		{
+			get => (Brush)GetValue(GroupHeaderForegroundProperty);
+			set => SetValue(GroupHeaderForegroundProperty, value);
+		}
+
+		/// <summary>
+		/// Gets the group headers the list shows at the moment, each with its bounds in the panel, from top to bottom.
+		/// Empty unless the panel lists grouped tabs on a side.
+		/// </summary>
+		public IReadOnlyList<KeyValuePair<string, Rect>> ListGroupHeaders => _groupHeaders.ToList();
+
+		private readonly List<KeyValuePair<string, Rect>> _groupHeaders = new List<KeyValuePair<string, Rect>>();
+
+		// What an ordered list reads from a tab's content. Bound on each tab so that a change of either
+		// lays the list out again; the values themselves are read from the content.
+		private static readonly DependencyProperty ListTitleProperty = DependencyProperty.RegisterAttached("ListTitle", typeof(string), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsParentMeasure | FrameworkPropertyMetadataOptions.AffectsParentArrange));
+
+		private static readonly DependencyProperty ListGroupProperty = DependencyProperty.RegisterAttached("ListGroup", typeof(string), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsParentMeasure | FrameworkPropertyMetadataOptions.AffectsParentArrange));
+
 		private bool IsTabList => TabsPlacement == Dock.Left || TabsPlacement == Dock.Right;
 
 		/// <summary><see cref="MinTabWidth"/> dependency property.</summary>
@@ -104,6 +164,8 @@ namespace AvalonDock.Controls
 			set => SetValue(MaxTabWidthProperty, value);
 		}
 
+		private bool IsOrderedTabList => IsTabList && (GroupList || ListSort != DocumentTabListSort.None);
+
 		/// <inheritdoc/>
 		protected override void OnInitialized(EventArgs e)
 		{
@@ -121,6 +183,10 @@ namespace AvalonDock.Controls
 				SetBinding(MinTabWidthProperty, new Binding("Model.Root.Manager.DocumentTabMinWidth") { Source = TemplatedParent, FallbackValue = 0.0 });
 			if (ReadLocalValue(MaxTabWidthProperty) == DependencyProperty.UnsetValue)
 				SetBinding(MaxTabWidthProperty, new Binding("Model.Root.Manager.DocumentTabMaxWidth") { Source = TemplatedParent, FallbackValue = double.PositiveInfinity });
+			if (ReadLocalValue(ListSortProperty) == DependencyProperty.UnsetValue)
+				SetBinding(ListSortProperty, new Binding("Model.Root.Manager.DocumentTabListSort") { Source = TemplatedParent, FallbackValue = DocumentTabListSort.None });
+			if (ReadLocalValue(GroupListProperty) == DependencyProperty.UnsetValue)
+				SetBinding(GroupListProperty, new Binding("Model.Root.Manager.GroupDocumentTabList") { Source = TemplatedParent, FallbackValue = false });
 		}
 
 		/// <inheritdoc/>
@@ -195,6 +261,18 @@ namespace AvalonDock.Controls
 
 		private Size ArrangeTabs(Size finalSize)
 		{
+			if (IsOrderedTabList)
+			{
+				ArrangeOrderedTabList(VisibleTabs(), finalSize);
+				return finalSize;
+			}
+
+			if (_groupHeaders.Count > 0)
+			{
+				_groupHeaders.Clear();
+				InvalidateVisual();
+			}
+
 			if (IsTabList)
 				return ArrangeTabList(VisibleTabs(), finalSize) ? finalSize : ArrangeTabs(finalSize);
 
@@ -380,7 +458,14 @@ namespace AvalonDock.Controls
 
 			var tabs = VisibleTabs();
 			var width = tabs.Count == 0 ? 0.0 : tabs.Max(tab => tab.DesiredSize.Width);
-			return new Size(Math.Min(width, availableSize.Width), Math.Min(tabs.Sum(tab => tab.DesiredSize.Height), availableSize.Height));
+			var height = tabs.Sum(tab => tab.DesiredSize.Height);
+			if (IsOrderedTabList)
+			{
+				FollowListKeys();
+				height += OrderedListRows(tabs, out _).Count(row => row.Value == null) * GroupHeaderHeight();
+			}
+
+			return new Size(Math.Min(width, availableSize.Width), Math.Min(height, availableSize.Height));
 		}
 
 		/// <summary>
@@ -436,6 +521,144 @@ namespace AvalonDock.Controls
 			}
 
 			return true;
+		}
+
+		private void FollowListKeys()
+		{
+			foreach (UIElement child in Children)
+			{
+				if (!(child is FrameworkElement tab) || BindingOperations.GetBindingExpression(tab, ListTitleProperty) != null) continue;
+				var content = ContentOf(tab);
+				if (content == null) continue;
+				tab.SetBinding(ListTitleProperty, new Binding(nameof(LayoutContent.Title)) { Source = content });
+				tab.SetBinding(ListGroupProperty, new Binding(nameof(LayoutContent.TabGroup)) { Source = content });
+			}
+		}
+
+		/// <summary>
+		/// The rows of an ordered list from top to bottom, without the preview tab: a row with a tab, or a group
+		/// header (a null value, the group's name as the key). Pinned tabs come first as they are, then the other
+		/// tabs, sorted and grouped as the options say; tabs without a group come before the groups.
+		/// </summary>
+		private List<KeyValuePair<string, UIElement>> OrderedListRows(List<UIElement> tabs, out UIElement previewTab)
+		{
+			var preview = tabs.LastOrDefault(tab => ContentOf(tab)?.IsPreview == true);
+			previewTab = preview;
+			var rows = new List<KeyValuePair<string, UIElement>>();
+			var others = new List<UIElement>();
+			foreach (var tab in tabs)
+			{
+				if (ReferenceEquals(tab, preview)) continue;
+				if (ContentOf(tab)?.IsPinned == true) rows.Add(new KeyValuePair<string, UIElement>(null, tab));
+				else others.Add(tab);
+			}
+
+			// OrderBy and GroupBy keep the pane's order among tabs that compare equal.
+			IEnumerable<UIElement> ordered = others;
+			if (ListSort == DocumentTabListSort.Alphabetical)
+				ordered = others.OrderBy(tab => ContentOf(tab)?.Title ?? string.Empty, StringComparer.CurrentCultureIgnoreCase);
+
+			if (!GroupList)
+			{
+				rows.AddRange(ordered.Select(tab => new KeyValuePair<string, UIElement>(null, tab)));
+				return rows;
+			}
+
+			var groups = ordered
+				.GroupBy(tab => ContentOf(tab)?.TabGroup ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
+				.OrderBy(group => group.Key.Length == 0 ? 0 : 1)
+				.ThenBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase);
+			foreach (var group in groups)
+			{
+				if (group.Key.Length > 0) rows.Add(new KeyValuePair<string, UIElement>(group.Key, null));
+				rows.AddRange(group.Select(tab => new KeyValuePair<string, UIElement>(null, tab)));
+			}
+
+			return rows;
+		}
+
+		/// <summary>
+		/// Arranges a sorted or grouped list. The rows keep their order, so when the selected tab would not
+		/// fit, the list starts at the first row from which it does instead of moving the tab to the front.
+		/// </summary>
+		private void ArrangeOrderedTabList(List<UIElement> visibleChildren, Size finalSize)
+		{
+			var rows = OrderedListRows(visibleChildren, out var previewTab);
+			var headerHeight = GroupHeaderHeight();
+			var heights = rows.Select(row => row.Value == null ? headerHeight : row.Value.DesiredSize.Height).ToList();
+			var previewHeight = previewTab == null ? 0.0 : Math.Min(previewTab.DesiredSize.Height, finalSize.Height);
+			var tabsHeight = finalSize.Height - previewHeight;
+
+			var first = 0;
+			var selected = rows.FindIndex(row => row.Value != null && ContentOf(row.Value)?.IsSelected == true);
+			if (selected > 0)
+			{
+				var used = heights.Take(selected + 1).Sum();
+				while (first < selected && used > tabsHeight)
+					used -= heights[first++];
+			}
+
+			_groupHeaders.Clear();
+			var offset = 0.0;
+			var full = false;
+			for (var i = 0; i < rows.Count; i++)
+			{
+				var tab = rows[i].Value;
+				full = full || offset + heights[i] > tabsHeight;
+				if (i < first || full)
+				{
+					if (tab != null) tab.Visibility = Visibility.Hidden;
+					continue;
+				}
+
+				var bounds = new Rect(0.0, offset, finalSize.Width, heights[i]);
+				if (tab == null)
+				{
+					_groupHeaders.Add(new KeyValuePair<string, Rect>(rows[i].Key, bounds));
+				}
+				else
+				{
+					tab.Visibility = Visibility.Visible;
+					tab.Arrange(bounds);
+				}
+
+				offset += heights[i];
+			}
+
+			if (previewTab != null)
+			{
+				previewTab.Visibility = Visibility.Visible;
+				previewTab.Arrange(new Rect(0.0, offset, finalSize.Width, previewHeight));
+			}
+
+			InvalidateVisual();
+		}
+
+		private FormattedText GroupHeaderText(string text, double maxWidth)
+		{
+			var typeface = new Typeface(TextElement.GetFontFamily(this), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+			var brush = GroupHeaderForeground ?? TextElement.GetForeground(this) ?? Brushes.Black;
+			var formatted = new FormattedText(text, System.Globalization.CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, typeface,
+				TextElement.GetFontSize(this), brush, VisualTreeHelper.GetDpi(this).PixelsPerDip)
+			{
+				MaxLineCount = 1,
+				Trimming = TextTrimming.CharacterEllipsis,
+			};
+			if (maxWidth > 0) formatted.MaxTextWidth = maxWidth;
+			return formatted;
+		}
+
+		private double GroupHeaderHeight() => Math.Ceiling(GroupHeaderText("Ag", 0.0).Height) + 8.0;
+
+		/// <inheritdoc/>
+		protected override void OnRender(DrawingContext dc)
+		{
+			base.OnRender(dc);
+			foreach (var header in _groupHeaders)
+			{
+				var text = GroupHeaderText(header.Key, Math.Max(header.Value.Width - 12.0, 1.0));
+				dc.DrawText(text, new Point(header.Value.X + 6.0, header.Value.Y + Math.Max((header.Value.Height - text.Height) / 2.0, 0.0)));
+			}
 		}
 
 		private static LayoutContent ContentOf(UIElement tab) => (tab as ContentControl)?.Content as LayoutContent;

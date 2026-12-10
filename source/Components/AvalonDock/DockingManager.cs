@@ -1883,6 +1883,46 @@ namespace AvalonDock
 			set => SetValue(DocumentTabsPlacementProperty, value);
 		}
 
+		/// <summary><see cref="DocumentTabListSort"/> dependency property.</summary>
+		public static readonly DependencyProperty DocumentTabListSortProperty = DependencyProperty.Register(nameof(DocumentTabListSort), typeof(DocumentTabListSort), typeof(DockingManager),
+			new FrameworkPropertyMetadata(DocumentTabListSort.None));
+
+		/// <summary>
+		/// Gets or sets the order of the document tabs in a list on the left or the right of the documents.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see cref="AvalonDock.DocumentTabListSort.None"/>. Only the list is ordered: the pane's children keep their order, which
+		/// the tabs above the documents and a layout file use. Pinned tabs stay in front and the preview tab stays last.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets the order of the document tabs in a list on the left or the right of the documents.")]
+		[Category("Document")]
+		public DocumentTabListSort DocumentTabListSort
+		{
+			get => (DocumentTabListSort)GetValue(DocumentTabListSortProperty);
+			set => SetValue(DocumentTabListSortProperty, value);
+		}
+
+		/// <summary><see cref="GroupDocumentTabList"/> dependency property.</summary>
+		public static readonly DependencyProperty GroupDocumentTabListProperty = DependencyProperty.Register(nameof(GroupDocumentTabList), typeof(bool), typeof(DockingManager),
+			new FrameworkPropertyMetadata(false));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the document tabs in a list on the left or the right of the documents are grouped by
+		/// <see cref="Layout.LayoutContent.TabGroup"/>, each group under a header with its name.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see langword="false"/>. Tabs without a group come first, without a header; the groups follow by name.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets whether the document tabs in a list on a side are grouped by LayoutContent.TabGroup.")]
+		[Category("Document")]
+		public bool GroupDocumentTabList
+		{
+			get => (bool)GetValue(GroupDocumentTabListProperty);
+			set => SetValue(GroupDocumentTabListProperty, value);
+		}
+
 		/// <summary><see cref="ShowPinButtonOnUnpinnedDocumentTabs"/> dependency property.</summary>
 		public static readonly DependencyProperty ShowPinButtonOnUnpinnedDocumentTabsProperty = DependencyProperty.Register(nameof(ShowPinButtonOnUnpinnedDocumentTabs), typeof(bool), typeof(DockingManager),
 			new FrameworkPropertyMetadata(false));

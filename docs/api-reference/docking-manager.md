@@ -47,6 +47,8 @@ System.Windows.Controls.Control
 | `DocumentTitleTemplate` | `DataTemplate` | Template for the title of a document. |
 | `DocumentPinnedTabsInSeparateRow` | `bool` | Shows the pinned document tabs in rows of their own, above the other tabs. Default: `false`. |
 | `DocumentTabsPlacement` | `Dock` | The side of a document pane its tabs are on: `Top`, or a list on the `Left` or the `Right` of the documents (default and VS2013 themes). Default: `Top`. |
+| `DocumentTabListSort` | `DocumentTabListSort` | The order of the tabs in a list on a side: `None` (the order of the pane) or `Alphabetical`. Default: `None`. |
+| `GroupDocumentTabList` | `bool` | Groups the tabs in a list on a side by `LayoutContent.TabGroup`, each group under a header. Default: `false`. |
 | `ShowPinButtonOnUnpinnedDocumentTabs` | `bool` | Shows a pin button on an unpinned document tab while it is selected or under the pointer. Default: `false`. |
 | `ShowCloseButtonOnDocumentTabs` | `bool` | Whether a document tab has a close button (default and VS2013 themes). Default: `true`. |
 | `BoldSelectedDocumentTabs` | `bool` | Shows the title of the selected tab of each document pane in bold (default and VS2013 themes). Default: `false`. |

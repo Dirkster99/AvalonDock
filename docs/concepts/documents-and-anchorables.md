@@ -179,6 +179,33 @@ The two widths work in every theme, because `DocumentPaneTabPanel` applies them.
 and the bold title are supported by the default theme and the VS2013 themes; other themes ignore
 them. None of the settings is stored in the layout file.
 
+#### Sorting and Grouping the List
+
+A list of tabs on a side can be put in an order of its own, as Visual Studio's vertical tabs can:
+
+```xml
+<DockingManager
+    DocumentTabsPlacement="Left"
+    DocumentTabListSort="Alphabetical"
+    GroupDocumentTabList="True" />
+```
+
+- `DocumentTabListSort="Alphabetical"` lists the tabs by title. The default, `None`, keeps the
+  order of the pane.
+- `GroupDocumentTabList` groups the tabs by `LayoutContent.TabGroup`, a name the host gives each
+  content (its project, for example; bind `LayoutItem.TabGroup` in a `LayoutItemContainerStyle`).
+  Each group has a header with its name; tabs without a group come first, without a header, and
+  the groups follow by name.
+- Pinned tabs stay in front, outside the groups, and the preview tab stays last.
+- Only the list is ordered: the children of the pane keep their order, which the tabs above the
+  documents and a layout file use. A selected tab that would not fit is therefore not moved to
+  the front; the list starts further down instead.
+- The headers are drawn by `DocumentPaneTabPanel`, so a theme needs no template for them; it can
+  set the panel's `GroupHeaderForeground`.
+
+Both settings are ignored while the tabs are above the documents, and neither they nor `TabGroup`
+are stored in the layout file.
+
 ### Preview Tab
 
 The preview tab shows a document the user is only looking at, as in Visual Studio: opening the next
