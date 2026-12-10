@@ -76,6 +76,34 @@ namespace AvalonDock.Controls
 
 		private bool IsTabList => TabsPlacement == Dock.Left || TabsPlacement == Dock.Right;
 
+		/// <summary><see cref="MinTabWidth"/> dependency property.</summary>
+		public static readonly DependencyProperty MinTabWidthProperty = DependencyProperty.Register(nameof(MinTabWidth), typeof(double), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets the least width of a tab above the documents. Unless a value is set, it follows
+		/// <see cref="DockingManager.DocumentTabMinWidth"/>. The tabs of a list on the left or the right are not limited.
+		/// </summary>
+		public double MinTabWidth
+		{
+			get => (double)GetValue(MinTabWidthProperty);
+			set => SetValue(MinTabWidthProperty, value);
+		}
+
+		/// <summary><see cref="MaxTabWidth"/> dependency property.</summary>
+		public static readonly DependencyProperty MaxTabWidthProperty = DependencyProperty.Register(nameof(MaxTabWidth), typeof(double), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(double.PositiveInfinity, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets the greatest width of a tab above the documents. Unless a value is set, it follows
+		/// <see cref="DockingManager.DocumentTabMaxWidth"/>. A value below <see cref="MinTabWidth"/> counts as that width.
+		/// </summary>
+		public double MaxTabWidth
+		{
+			get => (double)GetValue(MaxTabWidthProperty);
+			set => SetValue(MaxTabWidthProperty, value);
+		}
+
 		/// <inheritdoc/>
 		protected override void OnInitialized(EventArgs e)
 		{
@@ -89,11 +117,17 @@ namespace AvalonDock.Controls
 				SetBinding(PinnedTabsInSeparateRowProperty, new Binding("Model.Root.Manager.DocumentPinnedTabsInSeparateRow") { Source = TemplatedParent });
 			SetBinding(PinnedTabsCountProperty, new Binding("Model.PinnedChildrenCount") { Source = TemplatedParent });
 			SetBinding(PreviewTabProperty, new Binding("Model.PreviewChild") { Source = TemplatedParent });
+			if (ReadLocalValue(MinTabWidthProperty) == DependencyProperty.UnsetValue)
+				SetBinding(MinTabWidthProperty, new Binding("Model.Root.Manager.DocumentTabMinWidth") { Source = TemplatedParent, FallbackValue = 0.0 });
+			if (ReadLocalValue(MaxTabWidthProperty) == DependencyProperty.UnsetValue)
+				SetBinding(MaxTabWidthProperty, new Binding("Model.Root.Manager.DocumentTabMaxWidth") { Source = TemplatedParent, FallbackValue = double.PositiveInfinity });
 		}
 
 		/// <inheritdoc/>
 		protected override Size MeasureOverride(Size availableSize)
 		{
+			ApplyTabWidthLimits();
+
 			if (IsTabList)
 				return MeasureTabList(availableSize);
 
@@ -120,11 +154,49 @@ namespace AvalonDock.Controls
 			return new Size(Math.Min(desideredSize.Width, availableSize.Width), desideredSize.Height);
 		}
 
+		// The widths a tab had before the panel limited it, kept so that they come back with the limits gone.
+		private static readonly DependencyProperty OwnWidthLimitsProperty = DependencyProperty.RegisterAttached("OwnWidthLimits", typeof(Size?), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(null));
+
+		// The limits are given to the tabs themselves, so that every layout below measures and arranges
+		// tabs that already have them. Without limits, and in a list on a side, where every tab is as wide
+		// as the list, a tab keeps the widths its style or its host gave it.
+		private void ApplyTabWidthLimits()
+		{
+			var min = MinTabWidth;
+			var max = Math.Max(MaxTabWidth, min);
+			var limited = !IsTabList && (min > 0.0 || !double.IsPositiveInfinity(max));
+			foreach (UIElement child in Children)
+			{
+				if (!(child is FrameworkElement tab)) continue;
+				var own = (Size?)tab.GetValue(OwnWidthLimitsProperty);
+				if (!limited)
+				{
+					if (own == null) continue;
+					tab.SetCurrentValue(MinWidthProperty, own.Value.Width);
+					tab.SetCurrentValue(MaxWidthProperty, own.Value.Height);
+					tab.ClearValue(OwnWidthLimitsProperty);
+					continue;
+				}
+
+				if (own == null) tab.SetValue(OwnWidthLimitsProperty, (Size?)new Size(tab.MinWidth, tab.MaxWidth));
+				if (tab.MinWidth != min) tab.SetCurrentValue(MinWidthProperty, min);
+				if (tab.MaxWidth != max) tab.SetCurrentValue(MaxWidthProperty, max);
+			}
+		}
+
 		/// <inheritdoc/>
 		protected override Size ArrangeOverride(Size finalSize)
 		{
+			var arranged = ArrangeTabs(finalSize);
+			ArrangeAgainForHiddenSelectedTab();
+			return arranged;
+		}
+
+		private Size ArrangeTabs(Size finalSize)
+		{
 			if (IsTabList)
-				return ArrangeTabList(VisibleTabs(), finalSize) ? finalSize : ArrangeOverride(finalSize);
+				return ArrangeTabList(VisibleTabs(), finalSize) ? finalSize : ArrangeTabs(finalSize);
 
 			if (WrapTabs)
 				return ArrangeWrappedTabs(finalSize);
@@ -142,7 +214,34 @@ namespace AvalonDock.Controls
 				arranged = ArrangeTabLine(VisibleTabs(), 0.0, finalSize.Width, finalSize.Height);
 			}
 
-			return arranged ? finalSize : ArrangeOverride(finalSize);
+			return arranged ? finalSize : ArrangeTabs(finalSize);
+		}
+
+		// The selected tab this panel last asked another arrange pass for.
+		private LayoutContent _hiddenSelectedContent;
+
+		/// <summary>
+		/// A selected tab is only brought to the front once it is hidden, so the pass that hides a
+		/// tab which was shown until then (a width limit made the tabs wider) leaves it hidden.
+		/// Another pass is asked for, once for each tab: a tab that cannot be brought forward, because
+		/// it is in front already and still does not fit, does not make the panel arrange forever.
+		/// </summary>
+		private void ArrangeAgainForHiddenSelectedTab()
+		{
+			LayoutContent hiddenSelected = null;
+			foreach (UIElement child in Children)
+			{
+				if (child.Visibility != Visibility.Hidden) continue;
+				if ((child as ContentControl)?.Content is LayoutContent content && content.IsSelected)
+				{
+					hiddenSelected = content;
+					break;
+				}
+			}
+
+			if (hiddenSelected != null && !ReferenceEquals(hiddenSelected, _hiddenSelectedContent))
+				Dispatcher.BeginInvoke(new Action(InvalidateArrange), System.Windows.Threading.DispatcherPriority.Loaded);
+			_hiddenSelectedContent = hiddenSelected;
 		}
 
 		private List<UIElement> VisibleTabs() => Children.Cast<UIElement>().Where(ch => ch.Visibility != System.Windows.Visibility.Collapsed).ToList();

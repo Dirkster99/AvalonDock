@@ -48,6 +48,10 @@ System.Windows.Controls.Control
 | `DocumentPinnedTabsInSeparateRow` | `bool` | Shows the pinned document tabs in rows of their own, above the other tabs. Default: `false`. |
 | `DocumentTabsPlacement` | `Dock` | The side of a document pane its tabs are on: `Top`, or a list on the `Left` or the `Right` of the documents (default and VS2013 themes). Default: `Top`. |
 | `ShowPinButtonOnUnpinnedDocumentTabs` | `bool` | Shows a pin button on an unpinned document tab while it is selected or under the pointer. Default: `false`. |
+| `ShowCloseButtonOnDocumentTabs` | `bool` | Whether a document tab has a close button (default and VS2013 themes). Default: `true`. |
+| `BoldSelectedDocumentTabs` | `bool` | Shows the title of the selected tab of each document pane in bold (default and VS2013 themes). Default: `false`. |
+| `DocumentTabMinWidth` | `double` | The least width of a document tab. Default: `0`. |
+| `DocumentTabMaxWidth` | `double` | The greatest width of a document tab; a longer title is trimmed. Default: `PositiveInfinity`. |
 | `AnchorableHeaderTemplate` | `DataTemplate` | Template for the header of an anchorable. |
 | `AnchorableTitleTemplate` | `DataTemplate` | Template for the title of an anchorable. |
 | `LayoutItemContainerStyle` | `Style` | Style applied to `LayoutItem` containers (target type: `LayoutItem`). |
