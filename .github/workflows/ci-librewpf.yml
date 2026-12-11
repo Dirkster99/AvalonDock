@@ -176,7 +176,7 @@ jobs:
         run: brew install cliclick
 
       - name: Cache NuGet packages
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ${{ env.NUGET_PACKAGES }}
           key: nuget-${{ matrix.name }}-${{ hashFiles('global.json', 'source/**/*.csproj', 'source/**/*.props') }}
