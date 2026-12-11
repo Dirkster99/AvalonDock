@@ -18,7 +18,7 @@
        DevFlow agent and never references AvalonDock/WPF, so it builds and runs on
        the stock .NET SDK (no ProGPU runtime needed to host the tests). -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <!-- Only for the CliclickSharp helper its build targets copy next to the tests (macOS and Windows
