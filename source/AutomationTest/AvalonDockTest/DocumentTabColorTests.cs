@@ -16,7 +16,7 @@ using NUnit.Framework;
 namespace AvalonDockTest
 {
 	/// <summary>
-	/// <see cref="LayoutContent.TabColor"/>, the color a host marks a document tab with.
+	/// <see cref="LayoutContent.TabColor"/>, the color a host uses to mark a tab.
 	/// </summary>
 	[TestFixture]
 	[Apartment(ApartmentState.STA)]
@@ -30,6 +30,8 @@ namespace AvalonDockTest
 		{
 			["Generic"] = () => null,
 			["VS2013"] = () => new Vs2013LightTheme(),
+			["Arc Light"] = () => new ArcLightTheme(),
+			["Arc Dark"] = () => new ArcDarkTheme(),
 		};
 
 		private static IEnumerable<string> ThemeNames => ThemeFactories.Keys;
@@ -66,6 +68,49 @@ namespace AvalonDockTest
 				Assert.That(Part(window, other, TintName).Background, Is.SameAs(Brushes.Blue));
 				Assert.That(Part(window, other, TintName).Visibility, Is.EqualTo(Visibility.Visible));
 				Assert.That(Part(window, selected, TintName).Visibility, Is.EqualTo(Visibility.Collapsed));
+
+				other.TabColor = null;
+				Refresh(window);
+
+				Assert.That(Part(window, other, StripeName).Background, Is.Null);
+			}
+			finally
+			{
+				window.Close();
+			}
+		}
+
+		[TestCaseSource(nameof(ThemeNames))]
+		public void AnchorableTab_ShowsTheColor_And_IsTintedUnlessSelected(string theme)
+		{
+			var window = CreateWindow(out _, out _, ThemeFactories[theme]());
+			try
+			{
+				var selected = window.dockingManager.Layout.Descendents().OfType<LayoutAnchorable>().Single();
+				var other = new LayoutAnchorable { Title = "Anchorable 2", ContentId = "Anchorable2" };
+				((LayoutAnchorablePane)selected.Parent).Children.Add(other);
+				selected.IsSelected = true;
+				Refresh(window);
+
+				Assert.That(Part(window, selected, StripeName).Background, Is.Null, "A tab without a color has no stripe to show.");
+
+				selected.TabColor = Brushes.Red;
+				other.TabColor = Brushes.Blue;
+				Refresh(window);
+
+				Assert.That(Part(window, selected, StripeName).Background, Is.SameAs(Brushes.Red));
+				Assert.That(Part(window, other, StripeName).Background, Is.SameAs(Brushes.Blue));
+				Assert.That(Part(window, other, TintName).Background, Is.SameAs(Brushes.Blue));
+				Assert.That(Part(window, other, TintName).Visibility, Is.EqualTo(Visibility.Visible));
+				Assert.That(Part(window, selected, TintName).Visibility, Is.EqualTo(Visibility.Collapsed));
+
+				var toggleStyle = window.dockingManager.TryFindResource("ToggleAnchorablePaneControlStyle") as Style;
+				Assert.That(toggleStyle, Is.Not.Null, "The theme has a toggle anchorable pane style.");
+				window.dockingManager.AnchorablePaneControlStyle = toggleStyle;
+				Refresh(window);
+
+				Assert.That(Part(window, selected, StripeName).Background, Is.SameAs(Brushes.Red));
+				Assert.That(Part(window, other, StripeName).Background, Is.SameAs(Brushes.Blue));
 
 				other.TabColor = null;
 				Refresh(window);
@@ -115,12 +160,12 @@ namespace AvalonDockTest
 			return window;
 		}
 
-		/// <summary>A named part of the tab of a document: the tab is the child of the tab panel.</summary>
-		private static Border Part(InheritedPropertyTestWindow window, LayoutDocument document, string name)
+		/// <summary>A named part of a tab: the tab is the child of the tab panel.</summary>
+		private static Border Part(InheritedPropertyTestWindow window, LayoutContent content, string name)
 		{
-			var tab = Descendants(window.dockingManager).OfType<TabItem>().Single(item => ReferenceEquals(item.Content, document));
+			var tab = Descendants(window.dockingManager).OfType<TabItem>().Single(item => ReferenceEquals(item.Content, content));
 			var part = tab.Template.FindName(name, tab) as Border;
-			Assert.That(part, Is.Not.Null, $"The theme's document tab has a {name}.");
+			Assert.That(part, Is.Not.Null, $"The theme's tab has a {name}.");
 			return part;
 		}
 

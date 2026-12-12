@@ -619,8 +619,22 @@
 											RecognizesAccessKey="True"
 											SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 									</Border>
+									<Border
+										x:Name="TabColorTint"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False"
+										Opacity="0.3" />
+									<Border
+										x:Name="TabColorStripe"
+										Height="3"
+										VerticalAlignment="Top"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False" />
 								</Grid>
 								<ControlTemplate.Triggers>
+									<Trigger Property="Selector.IsSelected" Value="true">
+										<Setter TargetName="TabColorTint" Property="Visibility" Value="Collapsed" />
+									</Trigger>
 									<Trigger Property="Selector.IsSelected" Value="true">
 										<Setter TargetName="SelectedBD" Property="Visibility" Value="Visible" />
 										<Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.PanelBorderBrush}}" />
