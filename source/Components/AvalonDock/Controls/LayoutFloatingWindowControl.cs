@@ -838,7 +838,9 @@ namespace AvalonDock.Controls
 				AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnPortableCaptionMouseDown), handledEventsToo: true);
 				AddHandler(MouseDownEvent, new MouseButtonEventHandler(OnPortableCaptionMouseDown), handledEventsToo: true);
 				AddHandler(MouseLeftButtonDownEvent, new MouseButtonEventHandler(OnPortableCaptionMouseDown), handledEventsToo: true);
-				if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+				// The backend moves the window itself when asked to (WM_NCLBUTTONDOWN on the caption): macOS, and
+				// Wayland while the button is held in another window, which is how a pane is torn off.
+				if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) || RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
 					LocationChanged += OnPortableNativeLocationChanged;
 				// The Win32 path sizes the window from WM_ACTIVATE (see FilterMessage), a message the
 				// portable HwndSource never delivers, so size it once the first layout has run (#174).
