@@ -481,10 +481,10 @@ namespace AvalonDock.Layout
 		private Brush _tabColor;
 
 		/// <summary>
-		/// Gets or sets the color that marks this content's document tab, or <see langword="null"/> for none.
+		/// Gets or sets the color that marks this content's tab, or <see langword="null"/> for none.
 		/// A host uses it to tell tabs apart at a glance, for example one color per project or per file type.
-		/// The generic and VS2013 themes draw it as a stripe along the tab and tint a tab that is not selected;
-		/// other themes ignore it. The value is not stored in a layout file.
+		/// The generic, VS2013 and Arc themes draw it as a stripe along the tab of a document or an anchorable
+		/// and tint a tab that is not selected; other themes ignore it. The value is not stored in a layout file.
 		/// </summary>
 		public Brush TabColor
 		{

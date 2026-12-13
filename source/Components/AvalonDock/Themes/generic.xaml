@@ -320,8 +320,24 @@
 											RecognizesAccessKey="True"
 											SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 									</Border>
+									<!--  LayoutContent.TabColor: a tint on a tab that is not selected, and a stripe along the bottom of the tab  -->
+									<Border
+										x:Name="TabColorTint"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False"
+										Opacity="0.3" />
+									<Border
+										x:Name="TabColorStripe"
+										Height="3"
+										VerticalAlignment="Bottom"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False" />
 								</Grid>
 								<ControlTemplate.Triggers>
+									<!--  LayoutContent.TabColor  -->
+									<Trigger Property="Selector.IsSelected" Value="true">
+										<Setter TargetName="TabColorTint" Property="Visibility" Value="Collapsed" />
+									</Trigger>
 									<Trigger Property="Selector.IsSelected" Value="true">
 										<Setter Property="Background" Value="White" />
 										<Setter Property="Panel.ZIndex" Value="1" />
@@ -1819,8 +1835,26 @@
 											RecognizesAccessKey="True"
 											SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 									</Border>
+									<!--  LayoutContent.TabColor: a tint on a tab that is not selected, and a stripe along the bottom of the tab  -->
+									<Border
+										x:Name="TabColorTint"
+										CornerRadius="0,0,4,4"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False"
+										Opacity="0.3" />
+									<Border
+										x:Name="TabColorStripe"
+										Height="3"
+										CornerRadius="0,0,4,4"
+										VerticalAlignment="Bottom"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False" />
 								</Grid>
 								<ControlTemplate.Triggers>
+									<!--  LayoutContent.TabColor  -->
+									<Trigger Property="Selector.IsSelected" Value="true">
+										<Setter TargetName="TabColorTint" Property="Visibility" Value="Collapsed" />
+									</Trigger>
 									<Trigger Property="Selector.IsSelected" Value="true">
 										<Setter TargetName="Bd" Property="Background">
 											<Setter.Value>

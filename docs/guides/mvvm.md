@@ -226,7 +226,7 @@ later change. With `AvalonDock.DependencyInjection` you can set them at registra
 [Dependency Injection]({{ site.baseurl }}{% link guides/dependency-injection.md %}). For what each switch turns off, see
 [Floating Windows]({{ site.baseurl }}{% link concepts/floating-windows.md %}).
 
-### Document Tab Color
+### Tab Color
 
 {: .new }
 > New in v5.0.0
@@ -243,7 +243,8 @@ tab.TabColor = null;                                  // Unmark the tab again
 ```
 
 - The docking manager binds the tab to the view model's `TabColor` by default, both through `DockLayout`
-  and through the classic `DocumentsSource`; no `LayoutItemContainerStyle` setter is needed. A
+  and through the classic `DocumentsSource` and `AnchorablesSource`; this covers the tabs of documents
+  and of tools (`ToolboxBase`, `ObservableToolboxBase`) alike; no `LayoutItemContainerStyle` setter is needed. A
   `TabColor` the style does set wins over the view model.
 - `null`, empty or text that is not a color leaves the tab unmarked.
 - The value is not stored with the layout, like `LayoutContent.TabColor`.

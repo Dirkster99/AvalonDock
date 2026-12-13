@@ -235,8 +235,8 @@ documentPane.Children.Add(new LayoutDocument { Title = "File.cs", Content = view
 
 ### Tab Color
 
-A host can mark a document tab with a color, to tell tabs apart at a glance: one color per
-project or per file type, as Visual Studio offers. Set `TabColor` on the content, or bind
+A host can mark the tab of a document or an anchorable with a color, to tell tabs apart at a
+glance: one color per project or per file type, as Visual Studio offers. Set `TabColor` on the content, or bind
 `LayoutItem.TabColor` in the `LayoutItemContainerStyle`:
 
 ```csharp
@@ -249,13 +249,15 @@ document.TabColor = Brushes.SteelBlue;
 </Style>
 ```
 
-- The default theme and the VS2013 themes draw the color as a stripe along the top of the tab,
-  and tint a tab that is not selected. Other themes ignore it.
+- The default theme, the VS2013 themes and the Arc themes draw the color and tint a tab that is
+  not selected. On a document tab the stripe runs along the top; on an anchorable tab, in a
+  classic or a toggle docking pane, along the bottom. Other themes ignore it.
+- An anchorable pane only shows its tabs while it holds more than one anchorable.
 - AvalonDock only draws the color: which tab gets which color is up to the host. `null`, the
   default, leaves the tab as it is.
 - `TabColor` is not stored in the layout file.
 - With `AvalonDock.Mvvm`, set `TabColor` on the view model instead, as color text; see
-  [MVVM Integration]({{ site.baseurl }}{% link guides/mvvm.md %}#document-tab-color).
+  [MVVM Integration]({{ site.baseurl }}{% link guides/mvvm.md %}#tab-color).
 
 ### Events
 

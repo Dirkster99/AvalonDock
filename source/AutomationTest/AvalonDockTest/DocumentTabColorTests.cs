@@ -16,7 +16,7 @@ using NUnit.Framework;
 namespace AvalonDockTest
 {
 	/// <summary>
-	/// <see cref="LayoutContent.TabColor"/>, the color a host marks a document tab with.
+	/// <see cref="LayoutContent.TabColor"/>, the color a host marks the tab of a document or an anchorable with.
 	/// </summary>
 	[TestFixture]
 	[Apartment(ApartmentState.STA)]
@@ -30,9 +30,16 @@ namespace AvalonDockTest
 		{
 			["Generic"] = () => null,
 			["VS2013"] = () => new Vs2013LightTheme(),
+			["Arc"] = () => new ArcLightTheme(),
 		};
 
-		private static IEnumerable<string> ThemeNames => ThemeFactories.Keys;
+		/// <summary>Every theme that draws the color, once for document tabs and once for anchorable tabs.</summary>
+		private static IEnumerable<TestCaseData> ThemesAndTabs =>
+			ThemeFactories.Keys.SelectMany(theme => new[]
+			{
+				new TestCaseData(theme, false).SetName($"TheTab_ShowsTheColor_And_IsTintedUnlessSelected({theme}, Document)"),
+				new TestCaseData(theme, true).SetName($"TheTab_ShowsTheColor_And_IsTintedUnlessSelected({theme}, Anchorable)"),
+			});
 
 		[Test]
 		public void TabColor_IsUnsetByDefault_And_AnnouncesAChange()
@@ -49,10 +56,10 @@ namespace AvalonDockTest
 			Assert.That(changes.Count(name => name == nameof(LayoutContent.TabColor)), Is.EqualTo(1));
 		}
 
-		[TestCaseSource(nameof(ThemeNames))]
-		public void TheTab_ShowsTheColor_And_IsTintedUnlessSelected(string theme)
+		[TestCaseSource(nameof(ThemesAndTabs))]
+		public void TheTab_ShowsTheColor_And_IsTintedUnlessSelected(string theme, bool anchorable)
 		{
-			var window = CreateWindow(out var selected, out var other, ThemeFactories[theme]());
+			var window = CreateWindow(out var selected, out var other, ThemeFactories[theme](), anchorable);
 			try
 			{
 				Assert.That(Part(window, other, StripeName).Background, Is.Null, "A tab without a color has no stripe to show.");
@@ -81,7 +88,7 @@ namespace AvalonDockTest
 		[Test]
 		public void LayoutItem_And_Content_FollowEachOther()
 		{
-			var window = CreateWindow(out var selected, out _, null);
+			var window = CreateWindow(out var selected, out _, null, anchorable: false);
 			try
 			{
 				var item = window.dockingManager.GetLayoutItemFromModel(selected);
@@ -98,7 +105,8 @@ namespace AvalonDockTest
 			}
 		}
 
-		private static InheritedPropertyTestWindow CreateWindow(out LayoutDocument selected, out LayoutDocument other, Theme theme)
+		/// <summary>A window with two documents, or two anchorables, in one pane; the first one is selected.</summary>
+		private static InheritedPropertyTestWindow CreateWindow(out LayoutContent selected, out LayoutContent other, Theme theme, bool anchorable)
 		{
 			var taskResult = WindowHelpers.CreateInvisibleWindowAsync<InheritedPropertyTestWindow>(created =>
 			{
@@ -107,20 +115,32 @@ namespace AvalonDockTest
 			taskResult.Wait();
 			var window = taskResult.Result;
 
-			selected = window.Document1;
-			other = new LayoutDocument { Title = "Document 2", ContentId = "Document2" };
-			((LayoutDocumentPane)selected.Parent).Children.Add(other);
+			if (anchorable)
+			{
+				var second = new LayoutAnchorable { Title = "Anchorable 2", ContentId = "Anchorable2" };
+				((LayoutAnchorablePane)window.Anchorable1.Parent).Children.Add(second);
+				selected = window.Anchorable1;
+				other = second;
+			}
+			else
+			{
+				var second = new LayoutDocument { Title = "Document 2", ContentId = "Document2" };
+				((LayoutDocumentPane)window.Document1.Parent).Children.Add(second);
+				selected = window.Document1;
+				other = second;
+			}
+
 			selected.IsSelected = true;
 			Refresh(window);
 			return window;
 		}
 
-		/// <summary>A named part of the tab of a document: the tab is the child of the tab panel.</summary>
-		private static Border Part(InheritedPropertyTestWindow window, LayoutDocument document, string name)
+		/// <summary>A named part of the tab of a content: the tab is the child of the tab panel.</summary>
+		private static Border Part(InheritedPropertyTestWindow window, LayoutContent content, string name)
 		{
-			var tab = Descendants(window.dockingManager).OfType<TabItem>().Single(item => ReferenceEquals(item.Content, document));
+			var tab = Descendants(window.dockingManager).OfType<TabItem>().Single(item => ReferenceEquals(item.Content, content));
 			var part = tab.Template.FindName(name, tab) as Border;
-			Assert.That(part, Is.Not.Null, $"The theme's document tab has a {name}.");
+			Assert.That(part, Is.Not.Null, $"The theme's tab has a {name}.");
 			return part;
 		}
 

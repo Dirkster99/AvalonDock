@@ -26,7 +26,7 @@ Base class for items displayed in the docking manager. Used with `LayoutItemCont
 | `CanFloat` | `bool` | Whether the item can be floated (bindable). |
 | `IsPinned` | `bool` | Whether the tab is pinned in its document pane (bindable). |
 | `IsPreview` | `bool` | Whether the tab is the preview tab of the layout (bindable). |
-| `TabColor` | `Brush` | The color that marks the content's document tab, or `null` (bindable). |
+| `TabColor` | `Brush` | The color that marks the content's tab, or `null` (bindable). |
 | `TabGroup` | `string` | The name of the group the content's document tab belongs to, or `null` (bindable). |
 | `IconSource` | `ImageSource` | Tab icon (bindable). |
 | `CloseCommand` | `ICommand` | Command executed when the item is closed. |
