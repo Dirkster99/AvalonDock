@@ -70,7 +70,7 @@
 				buildtransitive
 			</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="SonarAnalyzer.CSharp" Version="10.27.0.140913">
+		<PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
 		</PackageReference>
