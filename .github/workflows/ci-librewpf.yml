@@ -1,4 +1,4 @@
-# The LibreWPF line: *.LibreWPF.csproj projects built with LibreWPF.Sdk on every OS and tested by the
+# The LibreWPF line: *.LibreWPF.csproj projects built with OpenAvalon.Sdk on every OS and tested by the
 # cross-platform DevFlow suite. The original WPF line (Windows, real WPF, FlaUI) has its own workflow
 # (ci.yml); see docs/librewpf.md, section 11.
 #
@@ -58,9 +58,13 @@ concurrency:
 
 permissions:
   contents: read
+  packages: read
 
 env:
   NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+  # LeXtudio.DevFlow.* restores from lextudio's GitHub Packages feed (NuGet.config), which needs a token even for
+  # public packages. NuGet reads the credentials of the source named "openavalon" from this variable.
+  NuGetPackageSourceCredentials_openavalon: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }};ValidAuthenticationTypes=Basic
 
 jobs:
   # Picks the DevFlow legs, so a single slow or failing platform can be re-run on its own.
@@ -125,7 +129,7 @@ jobs:
       # what a bare Xvfb does not: an EWMH window manager. Without one there is no
       # _NET_CLIENT_LIST_STACKING, so the floating-window z-order checks degrade to skips - exactly
       # the blind spot these tests were changed to stop having - and nothing stacks or positions the
-      # floating toplevels the way a real desktop would. LibreWPF's ProGPU backend needs a GL context,
+      # floating toplevels the way a real desktop would. OpenAvalon's ProGPU backend needs a GL context,
       # which on a runner means Mesa's software rasteriser.
       # Silk.NET's GLFW build is linked against the whole X11 extension set, Wayland and libdecor, so a
       # runner missing any of them cannot even dlopen libglfw - which surfaces as Silk's opaque
@@ -179,7 +183,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ env.NUGET_PACKAGES }}
-          key: nuget-${{ matrix.name }}-${{ hashFiles('global.json', 'source/**/*.csproj', 'source/**/*.props') }}
+          key: nuget-${{ matrix.name }}-${{ hashFiles('global.json', 'NuGet.config', 'source/**/*.csproj', 'source/**/*.props') }}
 
       # Prebuild in Debug so the fixtures can start the apps with --no-build and stay inside their
       # 120s startup deadline; `dotnet run` defaults to Debug, so the configurations must match.
@@ -212,12 +216,12 @@ jobs:
           esac
           app_dir=source/TestApp/bin/librewpf/Debug/net10.0-windows
           native_dir=$app_dir/runtimes/$rid/native
-          # The nuget.org LibreWPF.Sdk stages the native libraries next to the app instead.
+          # A build with a RID stages the native libraries next to the app instead.
           if [ ! -d "$native_dir" ]; then
             native_dir=$app_dir
           fi
           if ! ls "$native_dir"/libprogpu_native*.so >/dev/null 2>&1; then
-            echo "::error::no libprogpu_native in $native_dir; the LibreWPF native staging changed."
+            echo "::error::no libprogpu_native in $native_dir; the OpenAvalon native staging changed."
             exit 1
           fi
           status=0

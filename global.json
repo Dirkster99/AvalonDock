@@ -4,6 +4,6 @@
     "rollForward": "latestMajor"
   },
   "msbuild-sdks": {
-    "LibreWPF.Sdk": "0.1.0-preview.69"
+    "OpenAvalon.Sdk": "12.0.0-preview.199"
   }
 }

@@ -32,7 +32,7 @@
 	</PropertyGroup>
 	<!--
 		The LibreWPF line: projects named *.LibreWPF.csproj (and the temporary *.LibreWPF_*_wpftmp.csproj the markup compiler derives) sit next to their WPF twin, build with
-		LibreWPF.Sdk on every OS and define LIBREWPF; the WPF projects never import that SDK. They are
+		OpenAvalon.Sdk on every OS and define LIBREWPF; the WPF projects never import that SDK. They are
 		not linked from another folder because the WPF markup compiler flattens the BAML of XAML pages
 		that live outside the project folder (two Generic.xaml files overwrite each other), so each one
 		compiles the sources of its own folder and keeps its obj/bin apart from the WPF project's.
@@ -43,15 +43,13 @@
 		<MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
 		<BaseOutputPath>$(MSBuildProjectDirectory)\bin\librewpf\</BaseOutputPath>
 		<DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
-		<TargetFramework>net10.0-windows</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<UseWPF>true</UseWPF>
-		<!-- Defined by the project, not by $(OS): ProGPU-only code sits behind it in the shared sources. -->
+		<!-- Defined by the project, not by $(OS): OpenAvalon-only code sits behind it in the shared sources. -->
 		<DefineConstants>$(DefineConstants);LIBREWPF</DefineConstants>
-		<!-- LibreWPF.Sdk defaults its net10 support packages (incl. Cryptography.Xml/Pkcs) to 10.0.11, flagged NU1902/NU1903; 10.0.13 is patched. -->
-		<ProGpuWpfNet10SupportPackageVersion>10.0.13</ProGpuWpfNet10SupportPackageVersion>
 		<NoWarn>$(NoWarn);NU5104</NoWarn>
 		<!-- The fork's dev-time quality gates belong to the WPF line; the LibreWPF packages
-		     must build cleanly on the ProGPU platform. -->
+		     must build cleanly on OpenAvalon. -->
 		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 		<RunAnalyzers>false</RunAnalyzers>
 		<EnableNETAnalyzers>false</EnableNETAnalyzers>

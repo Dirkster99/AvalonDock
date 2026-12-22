@@ -26,8 +26,10 @@ concurrency:
   group: ci-librewpf-macos-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
+# The called workflow cannot get more than this one grants.
 permissions:
   contents: read
+  packages: read
 
 jobs:
   macos:
