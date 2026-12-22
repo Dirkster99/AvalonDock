@@ -9,11 +9,11 @@ The fork keeps two independent lines (see `docs/librewpf.md`, section 11):
 | | WPF line | LibreWPF line |
 |---|---|---|
 | Projects | `source/Components/*/X.csproj`, `TestApp`, `MVVMTestApp`, `AvalonDockCodeApp`, `AutomationTest` | `*.LibreWPF.csproj`, next to the WPF twin |
-| SDK | `Microsoft.NET.Sdk.WindowsDesktop` (upstream shape, multi-target, analyzers on) | `LibreWPF.Sdk` on every OS, `LIBREWPF` and `DEVFLOW` defined by the project |
+| SDK | `Microsoft.NET.Sdk.WindowsDesktop` (upstream shape, multi-target, analyzers on) | `OpenAvalon.Sdk` on every OS, `LIBREWPF` and `DEVFLOW` defined by the project |
 | Solution | `source/AvalonDock.sln` | `source/AvalonDock.LibreWPF.sln` |
 | Tests | NUnit unit tests + FlaUI (Windows, real WPF) | DevFlow integration tests (Windows, macOS, Linux) |
-| CI / release | `ci.yml`, `release.yml` (tag `v*`, nuget.org) | `ci-librewpf.yml`; released by `release.yml` with the WPF packages |
-| Packages | `Dirkster.AvalonDock*` | `Dirkster.AvalonDock*.LibreWPF` |
+| CI / release | `ci.yml`, `release.yml` (tag `v*`, nuget.org) | `ci-librewpf.yml`; built and pushed to nuget.org by `release.yml` with the WPF packages |
+| Packages | `Dirkster.AvalonDock*` | `Dirkster.AvalonDock*.OpenAvalon` |
 
 `AvalonDock.Core`, the serializers, MVVM and DI projects are `netstandard2.0` and shared by both lines.
 Source files are shared too: a LibreWPF project compiles the sources of its own folder, so a change to
@@ -24,7 +24,9 @@ sits behind `#if DEVFLOW`. Keep both lines building.
 ## Prerequisites
 
 - **WPF line:** Windows to run it; it also *compiles* on macOS/Linux (`EnableWindowsTargeting`).
-- **LibreWPF line:** any OS; `LibreWPF.Sdk` and its packages restore from nuget.org.
+- **LibreWPF line:** any OS; `OpenAvalon.Sdk` and its packages restore from nuget.org. The sample apps and the
+  DevFlow tests also need `LeXtudio.DevFlow.*` from GitHub Packages, which needs a token (see
+  `docs/librewpf.md`, "Running the suite").
 - **.NET SDK:** 10.0 or newer (`global.json`); the WPF line also targets `net11.0-windows`, which needs the 11.0 SDK.
 
 ## Build

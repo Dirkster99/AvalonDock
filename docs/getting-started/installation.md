@@ -106,15 +106,25 @@ Make sure your project targets one of the supported frameworks. AvalonDock requi
 
 ---
 
-## LibreWPF (Windows, macOS, Linux)
+## OpenAvalon (Windows, macOS, Linux)
 
-AvalonDock is also built for [LibreWPF](https://www.nuget.org/packages/LibreWPF.Sdk), a portable WPF implementation, as separate packages. They target `net10.0-windows`, are compiled with `LibreWPF.Sdk`, and run on Windows, macOS and Linux. Everything restores from nuget.org, so no extra package source is needed:
+AvalonDock is also built for [OpenAvalon](https://github.com/lextudio/openavalon), a portable WPF implementation, as separate packages. They target `net10.0`, are compiled with `OpenAvalon.Sdk`, and run on Windows, macOS and Linux. They replace the `.LibreWPF` packages.
 
-```bash
-dotnet add package Dirkster.AvalonDock.LibreWPF
-dotnet add package Dirkster.AvalonDock.Themes.VS.LibreWPF
-dotnet add package Dirkster.AvalonDock.Themes.VS2013.LibreWPF
-dotnet add package Dirkster.AvalonDock.Themes.Arc.LibreWPF
+These packages and OpenAvalon are on nuget.org. Pin the SDK version in your `global.json`:
+
+```json
+{
+  "msbuild-sdks": {
+    "OpenAvalon.Sdk": "12.0.0-preview.199"
+  }
+}
 ```
 
-`Dirkster.AvalonDock.Core` and `Dirkster.AvalonDock.Serializer.Xml` are shared with the classic packages. Use the `.LibreWPF` packages only in a project built with `LibreWPF.Sdk`, and don't mix them with the classic `Dirkster.AvalonDock` package in the same app. Background and test notes are in `docs/librewpf.md` in the repository.
+Then, in a project with `Sdk="OpenAvalon.Sdk"`:
+
+```bash
+dotnet add package Dirkster.AvalonDock.OpenAvalon
+dotnet add package Dirkster.AvalonDock.Themes.Arc.OpenAvalon
+```
+
+`Dirkster.AvalonDock.Core` and `Dirkster.AvalonDock.Serializer.Xml` are shared with the classic packages. Use the `.OpenAvalon` packages only in a project built with `OpenAvalon.Sdk`, and don't mix them with the classic `Dirkster.AvalonDock` package in the same app. Background and test notes are in `docs/librewpf.md` in the repository.

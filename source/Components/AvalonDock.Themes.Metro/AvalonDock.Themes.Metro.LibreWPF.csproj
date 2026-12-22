@@ -1,9 +1,9 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
 	<!-- The LibreWPF twin of AvalonDock.Themes.Metro.csproj (see source/Directory.Build.props). -->
 	<PropertyGroup>
 		<AssemblyName>AvalonDock.Themes.Metro</AssemblyName>
 		<RootNamespace>AvalonDock.Themes</RootNamespace>
-		<PackageId>Dirkster.AvalonDock.Themes.Metro.LibreWPF</PackageId>
+		<PackageId>Dirkster.AvalonDock.Themes.Metro.OpenAvalon</PackageId>
 		<AssemblyOriginatorKeyFile>sn.snk</AssemblyOriginatorKeyFile>
 		<SignAssembly>true</SignAssembly>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>

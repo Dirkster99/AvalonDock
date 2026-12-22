@@ -16,19 +16,22 @@
 > Part three (section 11) is the 2026-10-27 plan to split this fork into two independent lines -
 > the original Windows-only WPF line and a LibreWPF line - with its status tracker.
 
-> **Current state in Dirkster99/AvalonDock (issue #609).** The LibreWPF line restores only from nuget.org
-> (`LibreWPF.Sdk` and `LibreWinForms.*` `0.1.0-preview.69`, `LeXtudio.DevFlow.*` `0.3.1`) with the .NET 10
-> SDK; there is no `NuGet.config` and no GitHub Packages feed. `release.yml` publishes
-> `Dirkster.AvalonDock.LibreWPF`, `Dirkster.AvalonDock.Themes.VS.LibreWPF`,
-> `Dirkster.AvalonDock.Themes.VS2013.LibreWPF` and `Dirkster.AvalonDock.Themes.Arc.LibreWPF` to nuget.org with the classic packages; `Core` and
-> `Serializer.Xml` are the shared classic packages. Differences from the OpenAvalon builds this log was
-> written against: the nuget.org packages have no visual `WindowsFormsHost` (TestApp shows a placeholder
-> unless `DEVFLOW_HOST_WINFORMS=1`, and the hosted WinForms cases skip), no `LibreControlHosting` (the
-> mnemonic case skips), and throw on `TextFormattingMode.Display` (the themes use
-> `PlatformTextOptions.TextFormattingMode`, which is `Ideal` under LibreWPF). The ProGPU clip fix `02119efdf`
-> is in no nuget.org ProGPU package yet, so the auto-hide and tool-tab click cases are known gaps again
-> (`KnownLibreWpfGaps.AutoHideClick`, `ToolTabClick`; `DEVFLOW_RUN_KNOWN_GAPS=1` runs them). References below to the
-> OpenAvalon/lextudio feeds, `opendevelop` and `release-librewpf.yml` are history.
+> **Current state in Dirkster99/AvalonDock.** The LibreWPF line builds with `OpenAvalon.Sdk` (pinned in
+> `global.json`), which replaces the upstream `LibreWPF.*`, `LibreWinForms.*` and `ProGPU.*` packages. The line
+> keeps its name: `*.LibreWPF.csproj`, `LIBREWPF`, `AvalonDock.LibreWPF.sln`. `OpenAvalon.*`
+> restores from nuget.org like everything else, except `LeXtudio.DevFlow.*`: the samples and the DevFlow tests get
+> it from lextudio's GitHub Packages feed (`NuGet.config`, needs a token with `read:packages`). The samples use the
+> `LeXtudio.DevFlow.Agent.Wpf.OpenAvalon` agent: the agents up to 0.3.1 look for the old `ProGPU.Wpf` assembly, so
+> on OpenAvalon they cannot wake the native loop or map a window to its native number. `release.yml` builds
+> `Dirkster.AvalonDock.OpenAvalon`, `Dirkster.AvalonDock.Themes.VS.OpenAvalon`,
+> `Dirkster.AvalonDock.Themes.VS2013.OpenAvalon` and `Dirkster.AvalonDock.Themes.Arc.OpenAvalon` (`net10.0`) and
+> pushes them to nuget.org with the classic packages. `Core` and `Serializer.Xml` are the shared classic packages.
+> `OpenAvalon.Sdk` also replaces WPF on
+> Windows, so the Windows DevFlow leg no longer runs on real WPF; `ci.yml` covers that. Still as it was with the
+> LibreWPF packages (issue #609) and to be re-checked on OpenAvalon: the interop pane shows a placeholder unless
+> `DEVFLOW_HOST_WINFORMS=1`, and the auto-hide and tool-tab click cases are skipped off Windows
+> (`KnownLibreWpfGaps.AutoHideClick`, `ToolTabClick`; `DEVFLOW_RUN_KNOWN_GAPS=1` runs them). References below to
+> `LibreWPF.Sdk`, `opendevelop` and `release-librewpf.yml` are history.
 
 ## 1. Background: test infrastructure and the event chain
 
@@ -831,8 +834,14 @@ dotnet run --project source/DevFlowIntegrationTests/DevFlowIntegrationTests.cspr
   -class AvalonDock.DevFlowIntegrationTests.ToolWindowTests -parallel none
 ```
 
-The local build uses the .NET 10 SDK pinned in `global.json`; every package restores from nuget.org. Do not
-inject native input into a developer's desktop for these suites - the native-input cases assume the
+The local build uses the .NET 10 SDK pinned in `global.json`. `LeXtudio.DevFlow.*` restores from
+GitHub Packages, so set a token with the `read:packages` scope first (everything else comes from nuget.org):
+
+```bash
+export NuGetPackageSourceCredentials_openavalon="Username=<your GitHub login>;Password=<token>"
+```
+
+Do not inject native input into a developer's desktop for these suites - the native-input cases assume the
 application owns the pointer and are verified in CI.
 
 ## 10. History: the splitter-drag triple fix (older content, still valid)
@@ -882,7 +891,8 @@ The consequences seen in the CI runs of 2026-10-27:
 1. **Keep the original Windows WPF line**: upstream-shaped csprojs (`Microsoft.NET.Sdk.WindowsDesktop`,
    `$(ComponentTargetFrameworks)` multi-target, `Dirkster.AvalonDock*` package ids), the unit tests and
    the FlaUI tests. Its CI and its release are independent.
-2. **LibreWPF gets its own csprojs and its own packages**, built with `Sdk="LibreWPF.Sdk"` on every OS,
+2. **LibreWPF gets its own csprojs and its own packages**, built with `Sdk="LibreWPF.Sdk"` on every OS
+   (since 2026-12 `Sdk="OpenAvalon.Sdk"` and `Dirkster.AvalonDock*.OpenAvalon`),
    tested by the cross-platform DevFlow suite (Windows x64, macOS arm64, Linux x64).
 3. Packages that do not touch WPF types may be shared by both lines (`AvalonDock.Core`,
    `AvalonDock.Serializer.Xml`, `.Json`, `.Mvvm*`, `.DependencyInjection`: all `netstandard2.0`).
@@ -909,7 +919,7 @@ source/
                           windows-x64 (dispatch: all legs by default)
   ci-librewpf-macos.yml   LibreWPF: the macOS DevFlow leg (calls ci-librewpf.yml), kept apart so a macOS
                           job no hosted runner picks up cannot fail the main run
-                          (release.yml also builds and packs the four *.LibreWPF packages)
+                          (release.yml also builds and packs the four *.OpenAvalon packages)
 ```
 
 Package mapping (what OpenDevelop consumes, from `NuGet.config`):
@@ -918,9 +928,9 @@ Package mapping (what OpenDevelop consumes, from `NuGet.config`):
 |---|---|---|
 | `Dirkster.AvalonDock.Core` | shared | `Components/AvalonDock.Core` |
 | `Dirkster.AvalonDock.Serializer.Xml` | shared | `Components/AvalonDock.Serializer.Xml` |
-| `Dirkster.AvalonDock.LibreWPF` | LibreWPF | `Components/AvalonDock/AvalonDock.LibreWPF.csproj` |
-| `Dirkster.AvalonDock.Themes.VS.LibreWPF`, `...VS2013.LibreWPF` | LibreWPF | `...Themes.VS/...VS.LibreWPF.csproj`, `...Themes.VS2013/...VS2013.LibreWPF.csproj` |
-| `Dirkster.AvalonDock.Themes.Arc.LibreWPF` | LibreWPF | `...Themes.Arc/...Arc.LibreWPF.csproj` (published, not consumed by OpenDevelop) |
+| `Dirkster.AvalonDock.OpenAvalon` | LibreWPF | `Components/AvalonDock/AvalonDock.LibreWPF.csproj` |
+| `Dirkster.AvalonDock.Themes.VS.OpenAvalon`, `...VS2013.OpenAvalon` | LibreWPF | `...Themes.VS/...VS.LibreWPF.csproj`, `...Themes.VS2013/...VS2013.LibreWPF.csproj` |
+| `Dirkster.AvalonDock.Themes.Arc.OpenAvalon` | LibreWPF | `...Themes.Arc/...Arc.LibreWPF.csproj` (published, not consumed by OpenDevelop) |
 | `Dirkster.AvalonDock`, `.Themes.*` (no suffix) | WPF | the original projects |
 
 ### 11.4 How the two lines share source (what was measured)
