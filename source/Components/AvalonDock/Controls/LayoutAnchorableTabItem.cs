@@ -141,6 +141,8 @@ namespace AvalonDock.Controls
 		protected override void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
 		{
 			_isMouseDown = false;
+			// Without a mouse move before the next press, as with touch, that press would tear this tab out.
+			_draggingItem = null;
 			base.OnMouseLeftButtonUp(e);
 			Model.IsActive = true;
 		}
