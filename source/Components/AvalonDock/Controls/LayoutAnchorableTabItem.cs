@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
@@ -13,6 +14,7 @@ namespace AvalonDock.Controls
 	public class LayoutAnchorableTabItem : Control
 	{
 		private bool _isMouseDown = false;
+		private Point _mouseDownScreenPoint;
 		private static LayoutAnchorableTabItem _draggingItem = null;
 		private static bool _cancelMouseLeave = false;
 
@@ -119,6 +121,7 @@ namespace AvalonDock.Controls
 			}
 
 			_isMouseDown = true;
+			_mouseDownScreenPoint = this.PointToScreenDPI(e.GetPosition(this));
 			_draggingItem = this;
 		}
 
@@ -154,13 +157,24 @@ namespace AvalonDock.Controls
 			if (_isMouseDown && e.LeftButton == MouseButtonState.Pressed)
 			{
 				// drag the item if the mouse leave is not canceled.
-				// Mouse leave should be canceled when selecting a new tab to prevent automatic undock when Panel size is Auto.
-				_draggingItem = !_cancelMouseLeave ? this : null;
+				// Mouse leave should be canceled when selecting a new tab to prevent automatic undock when Panel size is Auto:
+				// the tab then moves away under a mouse that stands still. A fast drag can leave the tab with its first move.
+				_draggingItem = !_cancelMouseLeave || HasMouseMoved(e) ? this : null;
 			}
 
 			_isMouseDown = false;
 			_cancelMouseLeave = false;
 		}
+
+		/// <summary>Tells whether the mouse itself was dragged since the button went down, wherever the tab is now.</summary>
+		/// <param name="e">The event arguments.</param>
+		private bool HasMouseMoved(MouseEventArgs e) =>
+			PresentationSource.FromVisual(this) != null && IsDrag(this.PointToScreenDPI(e.GetPosition(this)) - _mouseDownScreenPoint);
+
+		/// <summary>Tells whether the mouse went further than a click allows.</summary>
+		/// <param name="move">The way of the mouse on the screen.</param>
+		private static bool IsDrag(Vector move) =>
+			Math.Abs(move.X) > SystemParameters.MinimumHorizontalDragDistance || Math.Abs(move.Y) > SystemParameters.MinimumVerticalDragDistance;
 
 		/// <inheritdoc/>
 		protected override void OnMouseEnter(MouseEventArgs e)
