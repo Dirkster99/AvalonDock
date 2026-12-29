@@ -145,11 +145,12 @@ namespace AvalonDockTest.FlaUITests
 					var parentName = dep.Parent?.Properties.Name.IsSupported == true
 						? dep.Parent?.Name
 						: null;
-					var depName = dep.Properties.Name.IsSupported ? dep.Name : null;
+					var depName = dep.Properties.Name.IsSupported ? dep.Name?.TrimStart('.') : null;
 
 					if (parentName == "AvalonDock.Layout.LayoutDocument" &&
-					    depName != null &&
-					    documentName.Contains(depName.TrimStart('.')))
+					    // Every text contains the empty one: an icon or a button without a name would match any document.
+					    !string.IsNullOrEmpty(depName) &&
+					    documentName.Contains(depName))
 					{
 						return dep.Parent;
 					}
@@ -525,11 +526,6 @@ namespace AvalonDockTest.FlaUITests
 			{
 			}
 
-			Keyboard.Press(VirtualKeyShort.RETURN);
-			Wait.UntilInputIsProcessed();
-			System.Threading.Thread.Sleep(200);
-			if (!IsDialogStillOpen(dialog)) return;
-
 			var buttons = dialog.FindAllDescendants(CF.ByControlType(ControlType.Button));
 			AutomationElement dismissBtn = null;
 			foreach (var name in preferredButtonNames)
@@ -571,6 +567,14 @@ namespace AvalonDockTest.FlaUITests
 				{
 				}
 
+				if (!IsDialogStillOpen(dialog)) return;
+			}
+			else
+			{
+				// Return presses the default button, which can be the opposite of the one that was asked for.
+				Keyboard.Press(VirtualKeyShort.RETURN);
+				Wait.UntilInputIsProcessed();
+				System.Threading.Thread.Sleep(200);
 				if (!IsDialogStillOpen(dialog)) return;
 			}
 

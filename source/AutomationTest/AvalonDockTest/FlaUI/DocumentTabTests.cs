@@ -1,3 +1,4 @@
+using System;
 using FlaUI.Core.Definitions;
 using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
@@ -62,7 +63,12 @@ namespace AvalonDockTest.FlaUITests
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
             Wait.UntilInputIsProcessed();
 
-            var tabAfter = FindDocumentTab("Document 1");
+            // While the context menu closes, a search of the automation tree can end early and miss the tab.
+            // A tab that was closed does not come back, so waiting does not hide the regression.
+            var tabAfter = Retry.WhileNull(
+                () => FindDocumentTab("Document 1"),
+                timeout: TimeSpan.FromSeconds(5),
+                interval: TimeSpan.FromMilliseconds(200)).Result;
             Assert.That(tabAfter, Is.Not.Null,
                 "Right-clicking a document tab should NOT close it (Issue #244).");
         }

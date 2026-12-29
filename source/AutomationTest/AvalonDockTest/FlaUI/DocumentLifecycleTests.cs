@@ -39,7 +39,7 @@ namespace AvalonDockTest.FlaUITests
 
             // The MessageBox should appear; dismiss with "No" to cancel close
             System.Threading.Thread.Sleep(300);
-            DismissAnyDialogIfPresent("No");
+            DismissAnyDialogIfPresent("No", "Nein");
 
             // Verify document is still present
             var doc1After = FindDocumentTab("Document 1");
