@@ -2603,7 +2603,7 @@
 							BorderBrush="{DynamicResource {x:Static reskeys:ResourceKeys.TabBackground}}"
 							BorderThickness="5">
 						</Border>
-						<Grid>
+						<Grid x:Name="WindowContent">
 							<Grid.RowDefinitions>
 								<RowDefinition Height="Auto" MinHeight="21" />
 								<!--  https://github.com/xceedsoftware/wpftoolkit/issues/1203  -->
@@ -2773,7 +2773,7 @@
 									</Button>
 								</Grid>
 							</Border>
-							<ContentPresenter Grid.Row="1"
+							<ContentPresenter x:Name="WindowContentPresenter" Grid.Row="1"
 											  Margin="5, 0, 5, 5"
 							                  Content="{TemplateBinding Content}" />
 						</Grid>
@@ -2787,7 +2787,8 @@
 					</Grid>
 					<ControlTemplate.Triggers>
 						<Trigger Property="WindowState" Value="Maximized">
-							<Setter TargetName="WindowBorder" Property="Padding" Value="8" />
+							<Setter TargetName="WindowContent" Property="Margin" Value="{x:Static avalonDockControls:LayoutFloatingWindowControl.MaximizedOverhang}" />
+							<Setter TargetName="WindowContentPresenter" Property="Margin" Value="0" />
 							<Setter TargetName="WindowBorder" Property="BorderThickness" Value="0" />
 						</Trigger>
 						<DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SinglePane.SelectedContent.IsActive}" Value="True">
