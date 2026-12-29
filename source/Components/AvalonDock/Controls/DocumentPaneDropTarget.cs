@@ -68,8 +68,9 @@ namespace AvalonDock.Controls
 					DockHeight = targetModelAsPositionableElement.DockHeight,
 				};
 
+				// In its own place: at the front it would trade places with the tool panes before the documents.
+				layoutGroup.ReplaceChild(targetModel, paneGroup);
 				paneGroup.Children.Add(targetModel);
-				layoutGroup.InsertChildAt(0, paneGroup);
 			}
 			else if (allowMixedOrientation && paneGroup.Orientation != requiredOrientation && Type != DropTargetType.DocumentPaneDockInside)
 			{
