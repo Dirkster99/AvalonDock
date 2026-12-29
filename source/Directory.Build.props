@@ -85,7 +85,7 @@
 			Condition="'$(MSBuildProjectName.Contains(`Test`))' == 'false'">
 			<ItemGroup>
 				<!--        Enable to active stylecop for the whole solution-->
-				<PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556">
+				<PackageReference Include="StyleCop.Analyzers" Version="1.3.180">
 					<PrivateAssets>all</PrivateAssets>
 					<IncludeAssets>runtime; build; native; contentfiles; analyzers;
 						buildtransitive

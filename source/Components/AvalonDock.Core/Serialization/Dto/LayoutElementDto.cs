@@ -13,4 +13,4 @@ namespace AvalonDock.Core.Serialization.Dto
 	public abstract class LayoutElementDto
 	{
 	}
-}
+}

@@ -503,7 +503,11 @@ namespace Microsoft.Windows.Shell
 			// return _isGlassEnabled;
 			// It turns out there may be some lag between someone asking this
 			// and the window getting updated.  It's not too expensive, just always do the check.
-			get => NativeMethods.DwmIsCompositionEnabled();
+			get
+			{
+				return NativeMethods.DwmIsCompositionEnabled();
+			}
+
 			private set
 			{
 				if (value == _isGlassEnabled) return;
@@ -517,7 +521,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public Color WindowGlassColor
 		{
-			get => _glassColor;
+			get
+			{
+				return _glassColor;
+			}
+
 			private set
 			{
 				if (value == _glassColor) return;
@@ -531,7 +539,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public SolidColorBrush WindowGlassBrush
 		{
-			get => _glassColorBrush;
+			get
+			{
+				return _glassColorBrush;
+			}
+
 			private set
 			{
 				Assert.IsNotNull(value);
@@ -547,7 +559,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public Thickness WindowResizeBorderThickness
 		{
-			get => _windowResizeBorderThickness;
+			get
+			{
+				return _windowResizeBorderThickness;
+			}
+
 			private set
 			{
 				if (value == _windowResizeBorderThickness) return;
@@ -561,7 +577,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public Thickness WindowNonClientFrameThickness
 		{
-			get => _windowNonClientFrameThickness;
+			get
+			{
+				return _windowNonClientFrameThickness;
+			}
+
 			private set
 			{
 				if (value == _windowNonClientFrameThickness) return;
@@ -575,7 +595,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public double WindowCaptionHeight
 		{
-			get => _captionHeight;
+			get
+			{
+				return _captionHeight;
+			}
+
 			private set
 			{
 				if (value == _captionHeight) return;
@@ -589,7 +613,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public Size SmallIconSize
 		{
-			get => new Size(_smallIconSize.Width, _smallIconSize.Height);
+			get
+			{
+				return new Size(_smallIconSize.Width, _smallIconSize.Height);
+			}
+
 			private set
 			{
 				if (value == _smallIconSize) return;
@@ -605,7 +633,11 @@ namespace Microsoft.Windows.Shell
 		[SuppressMessage("Microsoft.Naming", "CA1704:IdentifiersShouldBeSpelledCorrectly", MessageId = "Ux")]
 		public string UxThemeName
 		{
-			get => _uxThemeName;
+			get
+			{
+				return _uxThemeName;
+			}
+
 			private set
 			{
 				if (value == _uxThemeName) return;
@@ -621,7 +653,11 @@ namespace Microsoft.Windows.Shell
 		[SuppressMessage("Microsoft.Naming", "CA1704:IdentifiersShouldBeSpelledCorrectly", MessageId = "Ux")]
 		public string UxThemeColor
 		{
-			get => _uxThemeColor;
+			get
+			{
+				return _uxThemeColor;
+			}
+
 			private set
 			{
 				if (value == _uxThemeColor) return;
@@ -635,7 +671,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public bool HighContrast
 		{
-			get => _isHighContrast;
+			get
+			{
+				return _isHighContrast;
+			}
+
 			private set
 			{
 				if (value == _isHighContrast) return;
@@ -649,7 +689,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public CornerRadius WindowCornerRadius
 		{
-			get => _windowCornerRadius;
+			get
+			{
+				return _windowCornerRadius;
+			}
+
 			private set
 			{
 				if (value == _windowCornerRadius) return;
@@ -663,7 +707,11 @@ namespace Microsoft.Windows.Shell
 		/// </summary>
 		public Rect WindowCaptionButtonsLocation
 		{
-			get => _captionButtonLocation;
+			get
+			{
+				return _captionButtonLocation;
+			}
+
 			private set
 			{
 				if (value == _captionButtonLocation) return;

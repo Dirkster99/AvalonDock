@@ -21,7 +21,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		ILayoutContainer ILayoutPreviousContainer.PreviousContainer
 		{
-			get => _previousContainer;
+			get
+			{
+				return _previousContainer;
+			}
+
 			set
 			{
 				if (value == _previousContainer) return;

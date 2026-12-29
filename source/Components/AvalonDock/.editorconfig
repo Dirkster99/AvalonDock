@@ -1,0 +1,6 @@
+[*.cs]
+# Keep established IntPtr usage in the native interop layer and public API.
+dotnet_diagnostic.SA1121.severity = none
+
+# Preserve existing public parameter names used by named-argument callers.
+dotnet_diagnostic.SA1315.severity = none

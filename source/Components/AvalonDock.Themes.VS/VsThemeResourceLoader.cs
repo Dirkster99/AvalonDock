@@ -46,4 +46,4 @@ namespace AvalonDock.Themes.VS
 			}
 		}
 	}
-}
+}

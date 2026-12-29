@@ -42,7 +42,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public Orientation Orientation
 		{
-			get => _orientation;
+			get
+			{
+				return _orientation;
+			}
+
 			set
 			{
 				if (value == _orientation) return;

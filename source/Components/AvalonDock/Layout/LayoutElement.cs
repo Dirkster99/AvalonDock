@@ -44,7 +44,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		public ILayoutContainer Parent
 		{
-			get => _parent;
+			get
+			{
+				return _parent;
+			}
+
 			set
 			{
 				if (_parent == value) return;

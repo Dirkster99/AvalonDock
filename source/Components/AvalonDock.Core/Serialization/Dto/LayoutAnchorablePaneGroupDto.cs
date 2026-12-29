@@ -19,4 +19,4 @@ namespace AvalonDock.Core.Serialization.Dto
 		[XmlElement("LayoutAnchorablePaneGroup", typeof(LayoutAnchorablePaneGroupDto))]
 		public List<LayoutPositionableGroupDto> Children { get; set; } = new List<LayoutPositionableGroupDto>();
 	}
-}
+}

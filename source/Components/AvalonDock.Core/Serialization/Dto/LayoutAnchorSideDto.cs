@@ -13,4 +13,4 @@ namespace AvalonDock.Core.Serialization.Dto
 		[XmlElement("LayoutAnchorGroup", typeof(LayoutAnchorGroupDto))]
 		public List<LayoutAnchorGroupDto> Children { get; set; } = new List<LayoutAnchorGroupDto>();
 	}
-}
+}

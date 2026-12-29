@@ -51,7 +51,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double AutoHideWidth
 		{
-			get => _autohideWidth;
+			get
+			{
+				return _autohideWidth;
+			}
+
 			set
 			{
 				if (value == _autohideWidth) return;
@@ -67,7 +71,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double AutoHideMinWidth
 		{
-			get => _autohideMinWidth;
+			get
+			{
+				return _autohideMinWidth;
+			}
+
 			set
 			{
 				if (value == _autohideMinWidth) return;
@@ -83,7 +91,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double AutoHideHeight
 		{
-			get => _autohideHeight;
+			get
+			{
+				return _autohideHeight;
+			}
+
 			set
 			{
 				if (value == _autohideHeight) return;
@@ -99,7 +111,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double AutoHideMinHeight
 		{
-			get => _autohideMinHeight;
+			get
+			{
+				return _autohideMinHeight;
+			}
+
 			set
 			{
 				if (value == _autohideMinHeight) return;
@@ -116,7 +132,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanHide
 		{
-			get => _canHide;
+			get
+			{
+				return _canHide;
+			}
+
 			set
 			{
 				if (value == _canHide) return;
@@ -130,7 +150,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanAutoHide
 		{
-			get => _canAutoHide;
+			get
+			{
+				return _canAutoHide;
+			}
+
 			set
 			{
 				if (value == _canAutoHide) return;
@@ -144,7 +168,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanDockAsTabbedDocument
 		{
-			get => _canDockAsTabbedDocument;
+			get
+			{
+				return _canDockAsTabbedDocument;
+			}
+
 			set
 			{
 				if (_canDockAsTabbedDocument == value) return;
@@ -158,7 +186,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanMove
 		{
-			get => _canMove;
+			get
+			{
+				return _canMove;
+			}
+
 			set
 			{
 				if (value == _canMove) return;
@@ -190,7 +222,11 @@ namespace AvalonDock.Layout
 		/// </remarks>
 		public bool IsDetached
 		{
-			get => _isDetached;
+			get
+			{
+				return _isDetached;
+			}
+
 			set
 			{
 				if (_isDetached == value) return;

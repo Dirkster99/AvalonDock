@@ -70,4 +70,4 @@ namespace AvalonDock.Controls
 		/// <summary>The specific drop area docks a document pane as an anchorable to the bottom.</summary>
 		DocumentPaneDockAsAnchorableBottom,
 	}
-}
+}

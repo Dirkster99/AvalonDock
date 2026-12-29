@@ -22,4 +22,4 @@ namespace AvalonDock.Core.Serialization.Dto
 		[XmlElement("LayoutAnchorable", typeof(LayoutAnchorableDto))]
 		public List<LayoutAnchorableDto> Children { get; set; } = new List<LayoutAnchorableDto>();
 	}
-}
+}

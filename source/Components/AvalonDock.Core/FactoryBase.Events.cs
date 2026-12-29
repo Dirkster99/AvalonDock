@@ -1,8 +1,5 @@
 namespace AvalonDock.Core
 {
-	/// <summary>
-	/// Event callbacks for factory lifecycle operations.
-	/// </summary>
 	public abstract partial class FactoryBase
 	{
 		/// <summary>Called after a dockable has been moved between docks.</summary>

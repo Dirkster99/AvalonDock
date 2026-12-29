@@ -486,8 +486,7 @@ namespace AvalonDock.Controls
 							foreach (var dropAreaTabItem in dropAreaAnchorablePane.AreaElement.FindVisualChildren<LayoutAnchorableTabItem>())
 								{
 									var tabItemModel = dropAreaTabItem.Model as LayoutAnchorable;
-									lastAreaTabItem = lastAreaTabItem == null || lastAreaTabItem.GetScreenArea().Right < dropAreaTabItem.GetScreenArea().Right ?
-										dropAreaTabItem : lastAreaTabItem;
+									lastAreaTabItem = lastAreaTabItem == null || lastAreaTabItem.GetScreenArea().Right < dropAreaTabItem.GetScreenArea().Right ? dropAreaTabItem : lastAreaTabItem;
 									int tabIndex = parentPaneModel.Children.IndexOf(tabItemModel);
 									var tabScreenArea = ClipToOverlayBounds(dropAreaTabItem.GetScreenArea());
 									if (!tabScreenArea.IsEmpty)
@@ -539,8 +538,7 @@ namespace AvalonDock.Controls
 								foreach (var dropAreaTabItem in dropAreaDocumentPane.AreaElement.FindVisualChildren<LayoutDocumentTabItem>())
 									{
 										var tabItemModel = dropAreaTabItem.Model;
-										lastAreaTabItem = lastAreaTabItem == null || lastAreaTabItem.GetScreenArea().Right < dropAreaTabItem.GetScreenArea().Right ?
-											dropAreaTabItem : lastAreaTabItem;
+										lastAreaTabItem = lastAreaTabItem == null || lastAreaTabItem.GetScreenArea().Right < dropAreaTabItem.GetScreenArea().Right ? dropAreaTabItem : lastAreaTabItem;
 										int tabIndex = parentPaneModel.Children.IndexOf(tabItemModel);
 										var tabScreenArea = ClipToOverlayBounds(dropAreaTabItem.GetScreenArea());
 										if (!tabScreenArea.IsEmpty)
@@ -586,8 +584,7 @@ namespace AvalonDock.Controls
 								foreach (var dropAreaTabItem in dropAreaDocumentPane.AreaElement.FindVisualChildren<LayoutDocumentTabItem>())
 									{
 										var tabItemModel = dropAreaTabItem.Model;
-										lastAreaTabItem = lastAreaTabItem == null || lastAreaTabItem.GetScreenArea().Right < dropAreaTabItem.GetScreenArea().Right ?
-											dropAreaTabItem : lastAreaTabItem;
+										lastAreaTabItem = lastAreaTabItem == null || lastAreaTabItem.GetScreenArea().Right < dropAreaTabItem.GetScreenArea().Right ? dropAreaTabItem : lastAreaTabItem;
 										int tabIndex = parentPaneModel.Children.IndexOf(tabItemModel);
 										var tabScreenArea = ClipToOverlayBounds(dropAreaTabItem.GetScreenArea());
 										if (!tabScreenArea.IsEmpty)
@@ -774,23 +771,15 @@ namespace AvalonDock.Controls
 								if (!manager.AllowMixedOrientation)
 								{
 									_documentPaneDropTargetBottomAsAnchorablePane.Visibility =
-									parentDocumentPaneGroup.Orientation == Orientation.Vertical ?
-										(isLastChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) :
-										System.Windows.Visibility.Hidden;
+									parentDocumentPaneGroup.Orientation == Orientation.Vertical ? (isLastChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) : System.Windows.Visibility.Hidden;
 									_documentPaneDropTargetTopAsAnchorablePane.Visibility =
-										parentDocumentPaneGroup.Orientation == Orientation.Vertical ?
-											(isFirstChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) :
-											System.Windows.Visibility.Hidden;
+										parentDocumentPaneGroup.Orientation == Orientation.Vertical ? (isFirstChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) : System.Windows.Visibility.Hidden;
 
 									_documentPaneDropTargetLeftAsAnchorablePane.Visibility =
-										parentDocumentPaneGroup.Orientation == Orientation.Horizontal ?
-											(isFirstChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) :
-											System.Windows.Visibility.Hidden;
+										parentDocumentPaneGroup.Orientation == Orientation.Horizontal ? (isFirstChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) : System.Windows.Visibility.Hidden;
 
 									_documentPaneDropTargetRightAsAnchorablePane.Visibility =
-										parentDocumentPaneGroup.Orientation == Orientation.Horizontal ?
-											(isLastChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) :
-											System.Windows.Visibility.Hidden;
+										parentDocumentPaneGroup.Orientation == Orientation.Horizontal ? (isLastChild ? System.Windows.Visibility.Visible : System.Windows.Visibility.Hidden) : System.Windows.Visibility.Hidden;
 								}
 								else
 								{

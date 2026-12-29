@@ -56,7 +56,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public string Name
 		{
-			get => _name;
+			get
+			{
+				return _name;
+			}
+
 			set
 			{
 				if (value == _name) return;
@@ -70,7 +74,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public int SelectedContentIndex
 		{
-			get => _selectedIndex;
+			get
+			{
+				return _selectedIndex;
+			}
+
 			set
 			{
 				if (value < 0 || value >= Children.Count) value = -1;

@@ -51,8 +51,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public GridLength DockWidth
 		{
-			get => _dockWidth.IsAbsolute && _resizableAbsoluteDockWidth < _dockWidth.Value && _resizableAbsoluteDockWidth.HasValue ?
-						new GridLength(_resizableAbsoluteDockWidth.Value) : _dockWidth;
+			get
+			{
+				return _dockWidth.IsAbsolute && _resizableAbsoluteDockWidth < _dockWidth.Value && _resizableAbsoluteDockWidth.HasValue ? new GridLength(_resizableAbsoluteDockWidth.Value) : _dockWidth;
+			}
+
 			set
 			{
 				if (value == _dockWidth || !(value.Value > 0)) return;
@@ -74,7 +77,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double ResizableAbsoluteDockWidth
 		{
-			get => _resizableAbsoluteDockWidth ?? 0;
+			get
+			{
+				return _resizableAbsoluteDockWidth ?? 0;
+			}
+
 			set
 			{
 				if (!_dockWidth.IsAbsolute) return;
@@ -97,8 +104,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public GridLength DockHeight
 		{
-			get => _dockHeight.IsAbsolute && _resizableAbsoluteDockHeight < _dockHeight.Value && _resizableAbsoluteDockHeight.HasValue ?
-						new GridLength(_resizableAbsoluteDockHeight.Value) : _dockHeight;
+			get
+			{
+				return _dockHeight.IsAbsolute && _resizableAbsoluteDockHeight < _dockHeight.Value && _resizableAbsoluteDockHeight.HasValue ? new GridLength(_resizableAbsoluteDockHeight.Value) : _dockHeight;
+			}
+
 			set
 			{
 				if (_dockHeight == value || !(value.Value > 0)) return;
@@ -120,7 +130,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double ResizableAbsoluteDockHeight
 		{
-			get => _resizableAbsoluteDockHeight ?? 0;
+			get
+			{
+				return _resizableAbsoluteDockHeight ?? 0;
+			}
+
 			set
 			{
 				if (!_dockHeight.IsAbsolute) return;
@@ -147,7 +161,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool AllowDuplicateContent
 		{
-			get => _allowDuplicateContent;
+			get
+			{
+				return _allowDuplicateContent;
+			}
+
 			set
 			{
 				if (value == _allowDuplicateContent) return;
@@ -162,7 +180,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanRepositionItems
 		{
-			get => _canRepositionItems;
+			get
+			{
+				return _canRepositionItems;
+			}
+
 			set
 			{
 				if (value == _canRepositionItems) return;
@@ -182,9 +204,7 @@ namespace AvalonDock.Layout
 			var visibleChildren = Children.OfType<ILayoutPositionableElement>().Where(child => child.IsVisible).ToList();
 			if (this is ILayoutOrientableGroup orientableGroup && visibleChildren.Any())
 			{
-				childrenDockMinWidth = orientableGroup.Orientation == Orientation.Vertical ?
-					visibleChildren.Max(child => child.CalculatedDockMinWidth())
-				  : visibleChildren.Sum(child => child.CalculatedDockMinWidth() + (Root?.Manager?.GridSplitterWidth ?? 0) * (visibleChildren.Count - 1));
+				childrenDockMinWidth = orientableGroup.Orientation == Orientation.Vertical ? visibleChildren.Max(child => child.CalculatedDockMinWidth()) : visibleChildren.Sum(child => child.CalculatedDockMinWidth() + (Root?.Manager?.GridSplitterWidth ?? 0) * (visibleChildren.Count - 1));
 			}
 
 			return Math.Max(this._dockMinWidth, childrenDockMinWidth);
@@ -195,7 +215,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double DockMinWidth
 		{
-			get => _dockMinWidth;
+			get
+			{
+				return _dockMinWidth;
+			}
+
 			set
 			{
 				if (value == _dockMinWidth) return;
@@ -216,9 +240,7 @@ namespace AvalonDock.Layout
 			var visibleChildren = Children.OfType<ILayoutPositionableElement>().Where(child => child.IsVisible).ToList();
 			if (this is ILayoutOrientableGroup orientableGroup && visibleChildren.Any())
 			{
-				childrenDockMinHeight = orientableGroup.Orientation == Orientation.Vertical ?
-					visibleChildren.Sum(child => child.CalculatedDockMinHeight() + (Root?.Manager?.GridSplitterHeight ?? 0) * (visibleChildren.Count - 1))
-				  : visibleChildren.Max(child => child.CalculatedDockMinHeight());
+				childrenDockMinHeight = orientableGroup.Orientation == Orientation.Vertical ? visibleChildren.Sum(child => child.CalculatedDockMinHeight() + (Root?.Manager?.GridSplitterHeight ?? 0) * (visibleChildren.Count - 1)) : visibleChildren.Max(child => child.CalculatedDockMinHeight());
 			}
 
 			return Math.Max(this._dockMinHeight, childrenDockMinHeight);
@@ -229,7 +251,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double DockMinHeight
 		{
-			get => _dockMinHeight;
+			get
+			{
+				return _dockMinHeight;
+			}
+
 			set
 			{
 				if (value == _dockMinHeight) return;
@@ -245,7 +271,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingWidth
 		{
-			get => _floatingWidth;
+			get
+			{
+				return _floatingWidth;
+			}
+
 			set
 			{
 				if (value == _floatingWidth) return;
@@ -260,7 +290,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingHeight
 		{
-			get => _floatingHeight;
+			get
+			{
+				return _floatingHeight;
+			}
+
 			set
 			{
 				if (_floatingHeight == value) return;
@@ -275,7 +309,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingLeft
 		{
-			get => _floatingLeft;
+			get
+			{
+				return _floatingLeft;
+			}
+
 			set
 			{
 				if (value == _floatingLeft) return;
@@ -290,7 +328,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingTop
 		{
-			get => _floatingTop;
+			get
+			{
+				return _floatingTop;
+			}
+
 			set
 			{
 				if (value == _floatingTop) return;
@@ -305,7 +347,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsMaximized
 		{
-			get => _isMaximized;
+			get
+			{
+				return _isMaximized;
+			}
+
 			set
 			{
 				if (value == _isMaximized) return;

@@ -35,7 +35,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		public bool IsVisible
 		{
-			get => _isVisible;
+			get
+			{
+				return _isVisible;
+			}
+
 			private set
 			{
 				if (value == _isVisible) return;
@@ -51,7 +55,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public LayoutAnchorablePaneGroup RootPanel
 		{
-			get => _rootPanel;
+			get
+			{
+				return _rootPanel;
+			}
+
 			set
 			{
 				if (value == _rootPanel) return;
