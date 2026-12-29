@@ -300,6 +300,13 @@ namespace AvalonDock.Controls
 			}
 		}
 
+		/// <summary>
+		/// Gets the part of a maximized window that is outside the screen. Windows puts the sizing border there, also when
+		/// the window draws its whole area itself. The templates of the tool windows keep what they show inside.
+		/// </summary>
+		public static Thickness MaximizedOverhang { get; } =
+			new Thickness(RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? 8 : 0);
+
 		/// <inheritdoc/>
 		protected override void OnStateChanged(EventArgs e)
 		{
