@@ -18,7 +18,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanMove
 		{
-			get => _canMove;
+			get
+			{
+				return _canMove;
+			}
+
 			set
 			{
 				if (value == _canMove) return;
@@ -46,7 +50,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public string Description
 		{
-			get => _description;
+			get
+			{
+				return _description;
+			}
+
 			set
 			{
 				if (_description == value) return;

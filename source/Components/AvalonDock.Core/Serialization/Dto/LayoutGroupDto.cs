@@ -88,4 +88,4 @@ namespace AvalonDock.Core.Serialization.Dto
 		/// <returns>True if the value differs from default.</returns>
 		public bool ShouldSerializeIsMaximized() => IsMaximized;
 	}
-}
+}

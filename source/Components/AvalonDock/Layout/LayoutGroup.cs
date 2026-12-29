@@ -50,7 +50,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsVisible
 		{
-			get => _isVisible;
+			get
+			{
+				return _isVisible;
+			}
+
 			protected set
 			{
 				if (value == _isVisible) return;

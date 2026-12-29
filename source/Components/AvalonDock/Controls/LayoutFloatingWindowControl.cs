@@ -292,7 +292,11 @@ namespace AvalonDock.Controls
 		/// </summary>
 		public bool IsMaximized
 		{
-			get => (bool)GetValue(IsMaximizedProperty);
+			get
+			{
+				return (bool)GetValue(IsMaximizedProperty);
+			}
+
 			private set
 			{
 				SetValue(IsMaximizedProperty, value);

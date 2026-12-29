@@ -30,4 +30,4 @@ namespace AvalonDock.Themes
 		/// <summary>Gets the GZIP-compressed bytes of the VS2013 Light theme.</summary>
 		public static byte[] Light => VsThemeResourceLoader.Load(Asm, Prefix + "vs2013light.vstheme.gz");
 	}
-}
+}

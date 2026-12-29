@@ -16,7 +16,11 @@ namespace AvalonDock.Layout
 		/// <summary>Gets the side (top, bottom, left, right) that this layout is anchored in the layout.</summary>
 		public AnchorSide Side
 		{
-			get => _side;
+			get
+			{
+				return _side;
+			}
+
 			private set
 			{
 				if (value == _side) return;

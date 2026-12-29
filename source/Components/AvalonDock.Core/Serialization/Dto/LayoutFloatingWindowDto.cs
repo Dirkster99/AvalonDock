@@ -33,4 +33,4 @@ namespace AvalonDock.Core.Serialization.Dto
 		[XmlElement("LayoutAnchorablePaneGroup")]
 		public LayoutAnchorablePaneGroupDto RootPanel { get; set; }
 	}
-}
+}

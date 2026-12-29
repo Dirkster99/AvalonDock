@@ -6,6 +6,7 @@ namespace AvalonDock.Core
 	/// <summary>
 	/// Abstract base factory implementing core orchestration logic for dock layout management.
 	/// Concrete implementations provide MVVM-framework-specific object creation.
+	/// Provides event callbacks for factory lifecycle operations.
 	/// </summary>
 	public abstract partial class FactoryBase : IFactory
 	{

@@ -81,7 +81,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		public object Content
 		{
-			get => _content;
+			get
+			{
+				return _content;
+			}
+
 			set
 			{
 				if (value == _content) return;
@@ -110,7 +114,11 @@ namespace AvalonDock.Layout
 				SetContentIdFromContent();
 				return (string)GetValue(ContentIdProperty);
 			}
-			set => SetValue(ContentIdProperty, value);
+
+			set
+			{
+				SetValue(ContentIdProperty, value);
+			}
 		}
 
 		/// <summary>
@@ -149,7 +157,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsSelected
 		{
-			get => _isSelected;
+			get
+			{
+				return _isSelected;
+			}
+
 			set
 			{
 				if (value == _isSelected) return;
@@ -184,7 +196,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		public bool IsActive
 		{
-			get => _isActive;
+			get
+			{
+				return _isActive;
+			}
+
 			set
 			{
 				if (value == _isActive) return;
@@ -227,7 +243,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsLastFocusedDocument
 		{
-			get => _isLastFocusedDocument;
+			get
+			{
+				return _isLastFocusedDocument;
+			}
+
 			internal set
 			{
 				if (value == _isLastFocusedDocument) return;
@@ -244,7 +264,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		ILayoutContainer ILayoutPreviousContainer.PreviousContainer
 		{
-			get => _previousContainer;
+			get
+			{
+				return _previousContainer;
+			}
+
 			set
 			{
 				if (value == _previousContainer) return;
@@ -286,7 +310,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		public int PreviousContainerIndex
 		{
-			get => _previousContainerIndex;
+			get
+			{
+				return _previousContainerIndex;
+			}
+
 			set
 			{
 				if (value == _previousContainerIndex) return;
@@ -302,7 +330,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public DateTime? LastActivationTimeStamp
 		{
-			get => _lastActivationTimeStamp;
+			get
+			{
+				return _lastActivationTimeStamp;
+			}
+
 			set
 			{
 				if (value == _lastActivationTimeStamp) return;
@@ -318,7 +350,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingWidth
 		{
-			get => _floatingWidth;
+			get
+			{
+				return _floatingWidth;
+			}
+
 			set
 			{
 				if (value == _floatingWidth) return;
@@ -335,7 +371,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingHeight
 		{
-			get => _floatingHeight;
+			get
+			{
+				return _floatingHeight;
+			}
+
 			set
 			{
 				if (value == _floatingHeight) return;
@@ -352,7 +392,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingLeft
 		{
-			get => _floatingLeft;
+			get
+			{
+				return _floatingLeft;
+			}
+
 			set
 			{
 				if (value == _floatingLeft) return;
@@ -369,7 +413,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public double FloatingTop
 		{
-			get => _floatingTop;
+			get
+			{
+				return _floatingTop;
+			}
+
 			set
 			{
 				if (value == _floatingTop) return;
@@ -386,7 +434,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsMaximized
 		{
-			get => _isMaximized;
+			get
+			{
+				return _isMaximized;
+			}
+
 			set
 			{
 				if (value == _isMaximized) return;
@@ -403,7 +455,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public object ToolTip
 		{
-			get => _toolTip;
+			get
+			{
+				return _toolTip;
+			}
+
 			set
 			{
 				if (value == _toolTip) return;
@@ -427,7 +483,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public ImageSource IconSource
 		{
-			get => _iconSource;
+			get
+			{
+				return _iconSource;
+			}
+
 			set
 			{
 				if (value == _iconSource) return;
@@ -463,7 +523,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsPinned
 		{
-			get => _isPinned;
+			get
+			{
+				return _isPinned;
+			}
+
 			set
 			{
 				if (_isPinned == value) return;
@@ -488,7 +552,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public Brush TabColor
 		{
-			get => _tabColor;
+			get
+			{
+				return _tabColor;
+			}
+
 			set
 			{
 				if (ReferenceEquals(_tabColor, value)) return;
@@ -507,7 +575,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public string TabGroup
 		{
-			get => _tabGroup;
+			get
+			{
+				return _tabGroup;
+			}
+
 			set
 			{
 				if (_tabGroup == value) return;
@@ -525,7 +597,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsPreview
 		{
-			get => _isPreview;
+			get
+			{
+				return _isPreview;
+			}
+
 			set
 			{
 				if (_isPreview == value) return;
@@ -583,7 +659,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanClose
 		{
-			get => _canClose;
+			get
+			{
+				return _canClose;
+			}
+
 			set
 			{
 				if (_canClose == value) return;
@@ -599,7 +679,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanFloat
 		{
-			get => _canFloat;
+			get
+			{
+				return _canFloat;
+			}
+
 			set
 			{
 				if (value == _canFloat) return;
@@ -615,7 +699,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool CanShowOnHover
 		{
-			get => _canShowOnHover;
+			get
+			{
+				return _canShowOnHover;
+			}
+
 			set
 			{
 				if (value == _canShowOnHover) return;
@@ -631,7 +719,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool IsEnabled
 		{
-			get => _isEnabled;
+			get
+			{
+				return _isEnabled;
+			}
+
 			set
 			{
 				if (value == _isEnabled) return;

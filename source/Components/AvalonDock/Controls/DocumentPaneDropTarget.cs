@@ -53,8 +53,7 @@ namespace AvalonDock.Controls
 			var documentActive = floatingWindow.Descendents().OfType<LayoutDocument>().FirstOrDefault();
 
 			var paneGroup = targetModel.Parent as LayoutDocumentPaneGroup;
-			var requiredOrientation = Type == DropTargetType.DocumentPaneDockBottom || Type == DropTargetType.DocumentPaneDockTop ?
-				System.Windows.Controls.Orientation.Vertical : System.Windows.Controls.Orientation.Horizontal;
+			var requiredOrientation = Type == DropTargetType.DocumentPaneDockBottom || Type == DropTargetType.DocumentPaneDockTop ? System.Windows.Controls.Orientation.Vertical : System.Windows.Controls.Orientation.Horizontal;
 			var allowMixedOrientation = targetModel.Root.Manager.AllowMixedOrientation;
 
 			if (paneGroup == null)

@@ -69,7 +69,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public LayoutPanel RootPanel
 		{
-			get => _rootPanel;
+			get
+			{
+				return _rootPanel;
+			}
+
 			set
 			{
 				if (_rootPanel == value) return;
@@ -97,7 +101,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public LayoutAnchorSide TopSide
 		{
-			get => _topSide;
+			get
+			{
+				return _topSide;
+			}
+
 			set
 			{
 				if (_topSide == value) return;
@@ -113,7 +121,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public LayoutAnchorSide RightSide
 		{
-			get => _rightSide;
+			get
+			{
+				return _rightSide;
+			}
+
 			set
 			{
 				if (_rightSide == value) return;
@@ -129,7 +141,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public LayoutAnchorSide LeftSide
 		{
-			get => _leftSide;
+			get
+			{
+				return _leftSide;
+			}
+
 			set
 			{
 				if (value == _leftSide) return;
@@ -145,7 +161,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public LayoutAnchorSide BottomSide
 		{
-			get => _bottomSide;
+			get
+			{
+				return _bottomSide;
+			}
+
 			set
 			{
 				if (value == _bottomSide) return;
@@ -252,7 +272,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		public LayoutContent LastFocusedDocument
 		{
-			get => _lastFocusedDocument.GetValueOrDefault<LayoutContent>();
+			get
+			{
+				return _lastFocusedDocument.GetValueOrDefault<LayoutContent>();
+			}
+
 			private set
 			{
 				var currentValue = LastFocusedDocument;
@@ -274,7 +298,11 @@ namespace AvalonDock.Layout
 		[XmlIgnore]
 		public DockingManager Manager
 		{
-			get => _manager;
+			get
+			{
+				return _manager;
+			}
+
 			internal set
 			{
 				if (value == _manager) return;

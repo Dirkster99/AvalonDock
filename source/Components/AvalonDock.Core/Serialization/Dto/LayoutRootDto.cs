@@ -34,4 +34,4 @@ namespace AvalonDock.Core.Serialization.Dto
 		[XmlArrayItem("LayoutAnchorable", typeof(LayoutAnchorableDto))]
 		public List<LayoutAnchorableDto> Hidden { get; set; } = new List<LayoutAnchorableDto>();
 	}
-}
+}

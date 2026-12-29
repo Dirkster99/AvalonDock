@@ -13,4 +13,4 @@ namespace AvalonDock.Themes
 		{
 		}
 	}
-}
+}

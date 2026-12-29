@@ -232,4 +232,4 @@ namespace AvalonDock.Themes
 		private static SolidColorBrush Raw(byte a, byte r, byte g, byte b)
 			=> new SolidColorBrush(Color.FromArgb(a, r, g, b));
 	}
-}
+}

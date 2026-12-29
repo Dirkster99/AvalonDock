@@ -66,4 +66,4 @@ namespace AvalonDock.Controls
 			return true;
 		}
 	}
-}
+}

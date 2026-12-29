@@ -41,7 +41,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public bool ShowHeader
 		{
-			get => _showHeader;
+			get
+			{
+				return _showHeader;
+			}
+
 			set
 			{
 				if (value == _showHeader) return;
@@ -55,7 +59,11 @@ namespace AvalonDock.Layout
 		/// </summary>
 		public int SelectedContentIndex
 		{
-			get => _selectedIndex;
+			get
+			{
+				return _selectedIndex;
+			}
+
 			set
 			{
 				if (value < 0 || value >= Children.Count) value = -1;
