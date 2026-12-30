@@ -270,16 +270,21 @@ namespace AvalonDock.Controls
 			{
 				var splitter = new LayoutGridResizerControl();
 
+				Style style;
 				if (Orientation == Orientation.Horizontal)
 				{
 					splitter.Cursor = Cursors.SizeWE;
-					splitter.Style = _model.Root?.Manager?.GridSplitterVerticalStyle;
+					style = _model.Root?.Manager?.GridSplitterVerticalStyle;
 				}
 				else
 				{
 					splitter.Cursor = Cursors.SizeNS;
-					splitter.Style = _model.Root?.Manager?.GridSplitterHorizontalStyle;
+					style = _model.Root?.Manager?.GridSplitterHorizontalStyle;
 				}
+
+				// Assign only a style that the host set: a local null also turns off the implicit style of the theme.
+				if (style != null)
+					splitter.Style = style;
 
 				Children.Insert(iChild, splitter);
 				// TODO: MK Is this a bug????
