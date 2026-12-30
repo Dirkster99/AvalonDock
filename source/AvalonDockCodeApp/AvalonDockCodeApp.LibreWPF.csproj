@@ -1,4 +1,4 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
     <PropertyGroup>
         <RootNamespace>ToggleTestApp</RootNamespace>
         <TargetFramework>net10.0-windows</TargetFramework>
@@ -33,10 +33,9 @@
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
     </ItemGroup>
     <ItemGroup>
-        <!-- The DevFlow agent (nuget.org) is what drives this app from the integration tests; it is a
-             sample-app dependency only, never part of the AvalonDock packages. The WPF and LibreWPF
-             agents differ in their native input implementation, so pick by host OS like TestApp. -->
-        <PackageReference Include="LeXtudio.DevFlow.Agent.LibreWpf" Version="0.3.1" />
-        <PackageReference Include="LeXtudio.DevFlow.Agent.Core" Version="0.3.1" />
+        <!-- The DevFlow agent (GitHub Packages) is what drives this app from the integration tests; it is a
+             sample-app dependency only, never part of the AvalonDock packages. -->
+        <PackageReference Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" Version="0.3.2-preview.17" />
+        <PackageReference Include="LeXtudio.DevFlow.Agent.Core" Version="0.3.2-preview.17" />
     </ItemGroup>
 </Project>

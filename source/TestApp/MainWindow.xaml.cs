@@ -2984,7 +2984,7 @@ namespace TestApp
 			var managerOrigin = dockManager.PointToScreen(new Point(0, 0));
 			var clientOrigin = TryReadPortableClientOrigin(source);
 			var assemblies = AppDomain.CurrentDomain.GetAssemblies()
-				.Where(a => a.GetName().Name is "ProGPU.Wpf" or "PresentationCore" or "PresentationFramework")
+				.Where(a => a.GetName().Name is "OpenAvalon.Wpf" or "PresentationCore" or "PresentationFramework")
 				.Select(a => new Dictionary<string, object>
 				{
 					["name"] = a.GetName().Name,

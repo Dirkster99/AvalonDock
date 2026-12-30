@@ -126,11 +126,11 @@ jobs:
           echo -e "\nCreated packages:"
           ls -1 nupkg/*.nupkg
 
-      # The LibreWPF packages are built from the same sources with LibreWPF.Sdk (pinned in global.json,
+      # The OpenAvalon packages are built from the same sources with OpenAvalon.Sdk (pinned in global.json,
       # restored from nuget.org) into bin/librewpf, so they do not touch the classic outputs packed above.
       # They depend on the Dirkster.AvalonDock.Core package packed above. No --warnaserror: on the command
       # line it would override the LibreWPF projects' TreatWarningsAsErrors=false.
-      - name: Build LibreWPF packages
+      - name: Build OpenAvalon packages
         shell: bash
         run: |
           projects=(
@@ -145,7 +145,7 @@ jobs:
             dotnet build "$project" --configuration Release ${{ steps.version.outputs.VERSION_ARGS }}
           done
 
-      - name: Pack LibreWPF packages
+      - name: Pack OpenAvalon packages
         shell: bash
         run: |
           projects=(
@@ -217,6 +217,11 @@ jobs:
             "Dirkster.AvalonDock.Themes.VS"
             "Dirkster.AvalonDock.Themes.VS2010"
             "Dirkster.AvalonDock.Themes.VS2013"
+            "Dirkster.AvalonDock.OpenAvalon"
+            "Dirkster.AvalonDock.Themes.VS.OpenAvalon"
+            "Dirkster.AvalonDock.Themes.VS2013.OpenAvalon"
+            "Dirkster.AvalonDock.Themes.Arc.OpenAvalon"
+            # Previews from before the move to OpenAvalon:
             "Dirkster.AvalonDock.LibreWPF"
             "Dirkster.AvalonDock.Themes.VS.LibreWPF"
             "Dirkster.AvalonDock.Themes.VS2013.LibreWPF"

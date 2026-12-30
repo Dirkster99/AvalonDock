@@ -12,7 +12,10 @@ namespace AvalonDock.DevFlowIntegrationTests
 	/// </summary>
 	internal static class KnownLibreWpfGaps
 	{
-		/// <summary>The backend is LibreWPF: everywhere but Windows, where the samples use real WPF.</summary>
+		/// <summary>
+		/// Where the recorded gaps apply: everywhere but Windows. They were found when the Windows samples still
+		/// used real WPF; OpenAvalon.Sdk replaces WPF there too, so the cases run on it on Windows.
+		/// </summary>
 		public static bool IsLibreWpf => !OperatingSystem.IsWindows();
 
 		private static bool RunAnyway =>
